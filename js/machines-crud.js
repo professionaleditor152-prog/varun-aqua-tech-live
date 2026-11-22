@@ -807,12 +807,6 @@ class MachineManager {
       });
     }
 
-    // Add Machine button
-    const addBtn = document.getElementById("btn-add-machine");
-    if (addBtn) {
-      addBtn.addEventListener("click", () => this.openAddModal());
-    }
-
     // Cart Drawer triggers
     const floatingCart = document.getElementById("floating-cart-btn");
     if (floatingCart) {
