@@ -548,11 +548,11 @@ class MachineManager {
           <div style="font-size: 2.8rem; margin-bottom: 0.75rem;">⚙️</div>
           <h3 style="color: var(--color-navy); margin-bottom: 0.5rem; font-size: 1.4rem;">Custom RO Machines Ready</h3>
           <p style="color: var(--color-text-muted); max-width: 600px; margin: 0 auto 1.5rem auto; font-size: 0.95rem; line-height: 1.6;">
-            Have a custom requirement for your home, commercial kitchen, clinic, or industry? Click below to add and publish custom machines with photos, prices, and e-commerce cart.
+            Looking for a custom RO capacity machine for your home, commercial kitchen, clinic, or industry in Dharmapuri? Contact Selvam .V directly for customized specifications and fast delivery.
           </p>
           <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
-            <button class="btn btn-primary btn-md" onclick="machineManager.openAddModal()">＋ Add Custom Machine</button>
-            <button class="btn btn-secondary btn-md" onclick="machineManager.resetToDefaults()">🔄 Restore Recommended Catalog</button>
+            <a href="tel:+918838055968" class="btn btn-primary btn-md">📞 Call Selvam .V</a>
+            <a href="https://wa.me/918838055968?text=Hello%20Varun%20Aqua%20Tech%2C%20I%20am%20looking%20for%20custom%20RO%20water%20purifier%20pricing" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-md">💬 WhatsApp Inquiry</a>
           </div>
         </div>
       `;
@@ -700,12 +700,6 @@ class MachineManager {
         <div class="sheet-desc-section">
           <h4 class="sheet-section-heading">Product Overview</h4>
           <p class="sheet-desc-text">${m.description || 'Custom assembled by Selvam .V with heavy-duty components specifically calibrated for Dharmapuri groundwater.'}</p>
-        </div>
-
-        <!-- Admin Actions (Edit/Delete) -->
-        <div class="sheet-admin-bar">
-          <button type="button" class="btn-sheet-edit" onclick="machineManager.closeDetailSheet(); machineManager.openEditModal('${m.id}')">✏️ Edit Details</button>
-          <button type="button" class="btn-sheet-delete" onclick="machineManager.closeDetailSheet(); machineManager.deleteMachine('${m.id}')">🗑️ Delete Model</button>
         </div>
       </div>
     `;
@@ -1095,67 +1089,11 @@ class MachineManager {
   }
 
   openAddModal() {
-    document.getElementById("modal-title").innerText = "Add New Custom RO Machine (Owner Mode)";
-    document.getElementById("machine-id").value = "";
-    document.getElementById("m-form-name").value = "";
-    document.getElementById("m-form-sale-title").value = "Special Sale Edition • Custom Built";
-    document.getElementById("m-form-category").value = "Domestic";
-    document.getElementById("m-form-price").value = "11999";
-    document.getElementById("m-form-mrp").value = "16999";
-    document.getElementById("m-form-capacity").value = "15 LPH (12L Tank)";
-    document.getElementById("m-form-stages").value = "8-Stage RO + UV + Alkaline + Active Copper";
-    document.getElementById("m-form-ideal").value = "Dharmapuri Borewell / Overhead Tank (Up to 2500 TDS)";
-    document.getElementById("m-form-warranty").value = "1 Year Comprehensive Onsite Warranty";
-    document.getElementById("m-form-badge").value = "Festive Offer • Free Installation";
-    document.getElementById("m-form-image-custom").value = "assets/bele-water-purifier.jpg";
-    document.getElementById("m-form-desc").value = "Custom-assembled by Selvam .V with high-grade booster pump and genuine high-rejection TFC membrane.";
-    
-    const statusEl = document.getElementById("dropzone-status");
-    if (statusEl) statusEl.style.display = "none";
-
-    this.switchImageTab("upload");
-    this.updateImagePreview("assets/bele-water-purifier.jpg", "bele-water-purifier.jpg", "Default Model");
-
-    document.getElementById("machine-crud-modal").classList.add("active");
+    window.location.href = this.detectAssetPrefix() + "admin/";
   }
 
   openEditModal(id) {
-    const m = this.getById(id);
-    if (!m) return;
-
-    document.getElementById("modal-title").innerText = "Edit RO Machine Details & Price";
-    document.getElementById("machine-id").value = m.id;
-    document.getElementById("m-form-name").value = m.name;
-    document.getElementById("m-form-sale-title").value = m.saleTitle || "";
-    document.getElementById("m-form-category").value = m.category;
-    document.getElementById("m-form-price").value = m.price || 11999;
-    document.getElementById("m-form-mrp").value = m.mrp || 16999;
-    document.getElementById("m-form-capacity").value = m.capacity;
-    document.getElementById("m-form-stages").value = m.stages;
-    document.getElementById("m-form-ideal").value = m.idealFor;
-    document.getElementById("m-form-warranty").value = m.warranty || "1 Year Comprehensive Onsite Warranty";
-    document.getElementById("m-form-badge").value = m.badge || "";
-    document.getElementById("m-form-image-custom").value = m.image;
-    document.getElementById("m-form-desc").value = m.description || "";
-
-    const statusEl = document.getElementById("dropzone-status");
-    if (statusEl) statusEl.style.display = "none";
-
-    const isUploaded = m.image.includes("uploads") || m.image.startsWith("data:");
-    const isPreset = PRESET_IMAGES.some(p => p.path === m.image);
-
-    if (isPreset) {
-      this.switchImageTab("presets");
-      this.selectPreset(m.image, m.name);
-    } else if (isUploaded) {
-      this.switchImageTab("upload");
-      this.updateImagePreview(m.image, "Attached Model Photo", "Uploaded Photo");
-    } else {
-      this.switchImageTab("url");
-      this.updateImagePreview(m.image, m.image, "Custom URL");
-    }
-
-    document.getElementById("machine-crud-modal").classList.add("active");
+    window.location.href = this.detectAssetPrefix() + "admin/";
   }
 
   closeModal() {

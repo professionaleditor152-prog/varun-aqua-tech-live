@@ -190,10 +190,10 @@
 
   <!-- Intro Text -->
   <div style="text-align: center; margin-bottom: 2.5rem;">
-    <span class="badge badge-aqua">ðŸ’§ Pure Drinking Water Solutions &bull; 6 Custom Models</span>
-    <h2 style="margin-top: 0.5rem; margin-bottom: 0.8rem;">Browse or Create Custom Built Machines</h2>
+    <span class="badge badge-aqua">💧 Pure Drinking Water Solutions • 6 Custom Models</span>
+    <h2 style="margin-top: 0.5rem; margin-bottom: 0.8rem;">Custom Built RO Machines &amp; Plants</h2>
     <p style="max-width: 760px; margin: 0 auto; color: var(--color-text-muted); font-size: 1.05rem;">
-      Click on any machine to <strong>inquire directly on WhatsApp</strong> with pre-filled specifications. You can create custom machine configurations, edit existing models, or request custom capacities below.
+      Specially assembled water purification systems by <strong>VARUN AQUA TECH</strong>, calibrated specifically for Dharmapuri's borewell &amp; high-TDS water. Browse our custom models below, add them to your cart, or order directly via WhatsApp.
     </p>
   </div>
 
@@ -212,11 +212,9 @@
     </div>
 
     <div class="crud-admin-buttons">
-      <button id="btn-add-machine" class="btn btn-primary btn-sm">&#65291; Add Machine</button>
-      <button type="button" id="btn-view-cart-nav" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem;">
+      <button type="button" id="btn-view-cart-nav" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem;">
         <span>🛒</span> Cart (<span id="nav-cart-count">0</span>)
       </button>
-      <button type="button" class="btn btn-secondary btn-sm" onclick="machineManager.resetToDefaults()" title="Restore 6 recommended models">🔄 Reset</button>
     </div>
   </div>
 
@@ -225,139 +223,9 @@
     <!-- Rendered dynamically -->
   </div>
 
-  <!-- Modal for Adding / Editing Machine -->
-  <div id="machine-crud-modal" class="crud-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="crud-modal-box">
-      <div class="crud-modal-header">
-        <h3 id="modal-title">Add New Custom RO Machine (Owner Mode)</h3>
-        <button type="button" class="crud-modal-close" aria-label="Close dialog">&times;</button>
-      </div>
-
-      <form id="machine-crud-form">
-        <input type="hidden" id="machine-id">
-
-        <div class="form-group">
-          <label for="m-form-name" class="form-label">Machine / Product Model Name *</label>
-          <input type="text" id="m-form-name" class="form-control" placeholder="e.g. Varun Pro Alkaline Copper RO" required>
-        </div>
-
-        <div class="form-group">
-          <label for="m-form-sale-title" class="form-label">Sale Tagline / Offer Title</label>
-          <input type="text" id="m-form-sale-title" class="form-control" placeholder="e.g. Dharmapuri High-TDS Borewell Special â€¢ 8-Stage Mineralizer">
-        </div>
-
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label for="m-form-category" class="form-label">Category *</label>
-            <select id="m-form-category" class="form-control" required>
-              <option value="Domestic">Domestic</option>
-              <option value="Commercial">Commercial</option>
-              <option value="Industrial">Industrial</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="m-form-capacity" class="form-label">Capacity / Flow Rate *</label>
-            <input type="text" id="m-form-capacity" class="form-control" placeholder="e.g. 15 LPH (12L Tank)" required>
-          </div>
-        </div>
-
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label for="m-form-price" class="form-label">Offer / Sale Price (â‚¹) *</label>
-            <input type="number" id="m-form-price" class="form-control" placeholder="e.g. 11999" required>
-          </div>
-
-          <div class="form-group">
-            <label for="m-form-mrp" class="form-label">Original MRP (â‚¹)</label>
-            <input type="number" id="m-form-mrp" class="form-control" placeholder="e.g. 16999">
-          </div>
-        </div>
-
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label for="m-form-stages" class="form-label">Filtration Stages / Technology *</label>
-            <input type="text" id="m-form-stages" class="form-control" placeholder="e.g. 8-Stage RO + UV + Alkaline + Copper" required>
-          </div>
-
-          <div class="form-group">
-            <label for="m-form-ideal" class="form-label">Water Source / TDS Limit *</label>
-            <input type="text" id="m-form-ideal" class="form-control" placeholder="e.g. Borewell / Up to 2500 TDS" required>
-          </div>
-        </div>
-
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label for="m-form-warranty" class="form-label">Warranty &amp; Guarantee</label>
-            <input type="text" id="m-form-warranty" class="form-control" placeholder="e.g. 1 Year Comprehensive Onsite Warranty">
-          </div>
-
-          <div class="form-group">
-            <label for="m-form-badge" class="form-label">Highlight / Offer Badge</label>
-            <input type="text" id="m-form-badge" class="form-control" placeholder="e.g. Festive Offer â€¢ 29% OFF">
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Exact Machine Model Photo *</label>
-          
-          <!-- Source Selector Tabs -->
-          <div class="image-source-switcher">
-            <button type="button" class="img-tab-btn active" data-tab="upload">ðŸ“· Upload Photo</button>
-            <button type="button" class="img-tab-btn" data-tab="presets">ðŸ–¼ï¸ Gallery Presets</button>
-            <button type="button" class="img-tab-btn" data-tab="url">ðŸ”— Image URL</button>
-          </div>
-
-          <!-- Tab 1: Upload Dropzone -->
-          <div id="tab-content-upload" class="img-tab-panel active">
-            <div class="media-upload-dropzone" id="media-dropzone">
-              <input type="file" id="m-form-image-file" accept="image/*" class="media-file-input">
-              <div class="dropzone-icon">ðŸ“·</div>
-              <div class="dropzone-title">Click to upload photo or take picture</div>
-              <div class="dropzone-subtitle">Attach photos from your device, phone camera, or file manager</div>
-              <div id="dropzone-status" class="dropzone-status" style="display: none;"></div>
-            </div>
-          </div>
-
-          <!-- Tab 2: Gallery Presets Grid -->
-          <div id="tab-content-presets" class="img-tab-panel">
-            <div class="preset-photo-grid" id="preset-photo-grid"></div>
-          </div>
-
-          <!-- Tab 3: Custom URL Input -->
-          <div id="tab-content-url" class="img-tab-panel">
-            <input type="text" id="m-form-image-custom" class="form-control" placeholder="Or enter custom image path / URL (e.g. assets/bele-water-purifier.jpg)">
-          </div>
-
-          <!-- Live Image Preview Card -->
-          <div class="img-preview-card" id="img-preview-card">
-            <div class="img-preview-thumb">
-              <img id="m-form-image-preview" src="../assets/bele-water-purifier.jpg" alt="Model Preview">
-            </div>
-            <div class="img-preview-meta">
-              <span class="preview-status-badge" id="preview-status-badge">Default Model</span>
-              <span class="preview-filename" id="preview-filename">bele-water-purifier.jpg</span>
-              <button type="button" class="btn-clear-img" id="btn-clear-img">Change / Upload New Photo</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="m-form-desc" class="form-label">Description / Features</label>
-          <textarea id="m-form-desc" class="form-control" rows="3" placeholder="Explain the key features, filter materials, and advantages..."></textarea>
-        </div>
-
-        <div class="crud-modal-footer">
-          <button type="button" id="btn-cancel-modal" class="btn btn-secondary">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Machine</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- Floating Shopping Cart Button -->
   <button id="floating-cart-btn" class="floating-cart-btn" aria-label="View Shopping Cart">
-    <span class="cart-btn-icon">ðŸ›’</span>
+    <span class="cart-btn-icon">🛒</span>
     <span class="cart-btn-text">Cart</span>
     <span id="cart-badge-count" class="cart-badge">0</span>
   </button>
@@ -367,7 +235,7 @@
     <div class="cart-drawer">
       <div class="cart-drawer-header">
         <div class="cart-header-title-wrap">
-          <h3 id="cart-title">ðŸ›’ Your Water Purifier Cart</h3>
+          <h3 id="cart-title">🛒 Your Water Purifier Cart</h3>
           <span id="cart-drawer-count" class="cart-count-pill">0 items</span>
         </div>
         <button type="button" id="cart-close-btn" class="cart-close-btn" aria-label="Close cart">&times;</button>
@@ -381,7 +249,7 @@
         <div class="cart-summary-card">
           <div class="cart-summary-line">
             <span>Items Total:</span>
-            <span id="cart-subtotal-val" class="cart-sum-val">â‚¹0</span>
+            <span id="cart-subtotal-val" class="cart-sum-val">₹0</span>
           </div>
           <div class="cart-summary-line">
             <span>Delivery &amp; Installation:</span>
@@ -389,7 +257,7 @@
           </div>
           <div class="cart-summary-line cart-total-line">
             <span>Total Payable Amount:</span>
-            <span id="cart-total-val" class="cart-sum-total">â‚¹0</span>
+            <span id="cart-total-val" class="cart-sum-total">₹0</span>
           </div>
         </div>
 
