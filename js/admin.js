@@ -10,6 +10,9 @@
 
   // Preset images available in repository
   const PRESET_IMAGES = [
+    { label: "Varun Black Bronze Digital RO", path: "assets/varun-alkaline-hot-black.jpg" },
+    { label: "SS-304 25 LPH Commercial RO", path: "assets/varun-ss-25lph-cooler.jpg" },
+    { label: "Aqua Pro 100 LPH Commercial RO", path: "assets/varun-commercial-100lph.jpg" },
     { label: "Domestic Alkaline RO (Wall-Mounted)", path: "assets/bele-water-purifier.jpg" },
     { label: "Commercial 50 LPH Purifier Cabinet", path: "assets/bluetech-smart.jpg" },
     { label: "Smart Countertop RO Dispenser", path: "assets/premium-ro-dispenser.jpg" },
@@ -678,7 +681,7 @@
     }
 
     async handleSeedDefaults() {
-      if (!confirm("This will upload the 6 default showroom models into your Firestore 'products' collection.\n\nContinue?")) {
+      if (!confirm("This will upload the 10 default showroom models into your Firestore 'products' collection.\n\nContinue?")) {
         return;
       }
 
@@ -702,7 +705,7 @@
       } finally {
         if (seedBtn) {
           seedBtn.disabled = false;
-          seedBtn.innerHTML = `📥 Seed 6 Models to Firestore`;
+          seedBtn.innerHTML = `📥 Seed 10 Models to Firestore`;
         }
       }
     }

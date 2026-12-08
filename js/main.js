@@ -1,6 +1,7 @@
 ﻿document.addEventListener("DOMContentLoaded", () => {
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const supportsHoverTilt = window.matchMedia("(hover: hover) and (pointer: fine)").matches && !prefersReducedMotion;
+  const WHATSAPP_NUMBER = "918838055968";
 
   // 1. Mobile Navigation Drawer
   const menuBtn = document.querySelector(".mobile-menu-btn");
@@ -28,11 +29,18 @@
   if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
   if (overlay) overlay.addEventListener("click", closeDrawer);
 
-  // 2. Sticky Header Scroll Effect
+  // Close mobile drawer smoothly when clicking an in-page anchor link
+  if (navDrawer) {
+    navDrawer.querySelectorAll('a[href^="#"]').forEach((link) => {
+      link.addEventListener("click", closeDrawer);
+    });
+  }
+
+  // 2. Sticky Header Scroll Effect (Transparent -> Dark Glass on Scroll)
   const header = document.querySelector(".site-header");
   const updateHeaderScroll = () => {
     if (!header) return;
-    if (window.scrollY > 20) {
+    if (window.scrollY > 24) {
       header.classList.add("scrolled");
     } else {
       header.classList.remove("scrolled");
@@ -41,102 +49,220 @@
   updateHeaderScroll();
   window.addEventListener("scroll", updateHeaderScroll, { passive: true });
 
-  // 3. Cinematic Hero Enhancements (Particles, Word Reveal, Scroll Cue)
+  // 3. Cinematic Hero Word Reveal & Ambient Water Particles
   const heroSection = document.querySelector(".hero-section");
   if (heroSection && !prefersReducedMotion) {
-    // Word-by-word headline reveal
     const heroTitle = heroSection.querySelector(".hero-title");
     if (heroTitle && !heroTitle.dataset.wordsSplit) {
-      const text = heroTitle.textContent.trim();
-      const words = text.split(/\s+/);
-      heroTitle.innerHTML = words
-        .map((w, i) => `<span class="word-reveal" style="--word-idx:${i}">${w}</span>`)
-        .join(" ");
+      let wordIdx = 0;
+      const wrapWords = (text, extraClass = "") =>
+        text
+          .split(/(\s+)/)
+          .map((token) => {
+            if (!token.trim()) return token;
+            const cls = extraClass ? `word-reveal ${extraClass}` : "word-reveal";
+            return `<span class="${cls}" style="--word-idx:${wordIdx++}">${token}</span>`;
+          })
+          .join("");
+
+      const rebuilt = Array.from(heroTitle.childNodes)
+        .map((node) => {
+          if (node.nodeType === Node.TEXT_NODE) {
+            return wrapWords(node.textContent);
+          }
+          if (node.nodeType === Node.ELEMENT_NODE) {
+            return wrapWords(node.textContent, node.className || "");
+          }
+          return "";
+        })
+        .join("");
+
+      heroTitle.innerHTML = rebuilt;
       heroTitle.dataset.wordsSplit = "1";
     }
 
-    // Subtle floating cyan water particles
     if (!heroSection.querySelector(".hero-particles")) {
       const particleWrap = document.createElement("div");
       particleWrap.className = "hero-particles";
       particleWrap.setAttribute("aria-hidden", "true");
-      const count = window.innerWidth < 768 ? 8 : 15;
+      const count = window.innerWidth < 768 ? 7 : 14;
       for (let i = 0; i < count; i++) {
         const dot = document.createElement("span");
         dot.className = "water-particle";
-        const size = 4 + (i % 4) * 3;
+        const size = 4 + (i % 4) * 2.5;
         dot.style.width = `${size}px`;
         dot.style.height = `${size}px`;
-        dot.style.left = `${(i * 7 + (i % 3) * 4) % 96}%`;
-        dot.style.bottom = `${(i * 11) % 38}%`;
-        dot.style.setProperty("--p-dur", `${8 + (i % 5) * 2.2}s`);
+        dot.style.left = `${(i * 7 + (i % 3) * 5) % 95}%`;
+        dot.style.bottom = `${(i * 11) % 35}%`;
+        dot.style.setProperty("--p-dur", `${8.5 + (i % 5) * 2}s`);
         dot.style.animationDelay = `${-(i * 1.1)}s`;
         particleWrap.appendChild(dot);
       }
       heroSection.prepend(particleWrap);
     }
-
-    // Smooth scroll indicator
-    if (!heroSection.querySelector(".hero-scroll-indicator")) {
-      const indicator = document.createElement("a");
-      indicator.href = "#custom-machines";
-      indicator.className = "hero-scroll-indicator";
-      indicator.setAttribute("aria-label", "Scroll to Explore Machines");
-      indicator.innerHTML = `
-        <span class="scroll-mouse"><span class="scroll-wheel"></span></span>
-        <span>Explore</span>
-      `;
-      heroSection.appendChild(indicator);
-    }
   }
 
-  // 4. Global Scroll-Triggered Reveal Animations (IntersectionObserver)
-  const initScrollReveals = () => {
-    if (prefersReducedMotion || !("IntersectionObserver" in window)) return;
+  // 4. Horizontal Carousels (Machines + Services): Arrows, Mouse Drag, Touch Swipe & Gentle Auto-Advance
+  const setupCarousel = (trackId, prevBtnId, nextBtnId) => {
+    const track = document.getElementById(trackId);
+    if (!track || track.dataset.carouselBound) return;
+    track.dataset.carouselBound = "1";
 
-    document.documentElement.classList.add("reveal-ready");
+    const prevBtn = document.getElementById(prevBtnId);
+    const nextBtn = document.getElementById(nextBtnId);
+    let autoTimer = null;
+    let resumeTimer = null;
+    let isPaused = false;
 
-    const staggerGroups = [
-      ".services-grid",
-      ".trouble-grid",
-      ".stats-grid",
-      ".steps-grid",
-      ".gallery-grid",
-      ".taluk-grid",
-      ".faq-list"
-    ];
+    const getScrollStep = () => {
+      const firstCard = track.firstElementChild;
+      if (!firstCard) return 320;
+      const gap = parseFloat(getComputedStyle(track).gap) || 20;
+      return firstCard.getBoundingClientRect().width + gap;
+    };
 
-    staggerGroups.forEach((groupSel) => {
-      document.querySelectorAll(groupSel).forEach((group) => {
-        Array.from(group.children).forEach((child, idx) => {
-          child.classList.add("reveal-on-scroll");
-          child.style.setProperty("--reveal-delay", `${Math.min(idx * 75, 450)}ms`);
-        });
+    const pauseAuto = () => {
+      isPaused = true;
+      if (resumeTimer) clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(() => {
+        isPaused = false;
+      }, 7000);
+    };
+
+    const scrollNext = () => {
+      const step = getScrollStep();
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      if (maxScroll <= 10) return;
+      if (track.scrollLeft >= maxScroll - 12) {
+        track.scrollTo({ left: 0, behavior: "smooth" });
+      } else {
+        track.scrollBy({ left: step, behavior: "smooth" });
+      }
+    };
+
+    const scrollPrev = () => {
+      const step = getScrollStep();
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      if (maxScroll <= 10) return;
+      if (track.scrollLeft <= 12) {
+        track.scrollTo({ left: maxScroll, behavior: "smooth" });
+      } else {
+        track.scrollBy({ left: -step, behavior: "smooth" });
+      }
+    };
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => {
+        pauseAuto();
+        scrollPrev();
       });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        pauseAuto();
+        scrollNext();
+      });
+    }
+
+    // Mouse Drag Support on Desktop
+    let isPointerDown = false;
+    let startX = 0;
+    let startScrollLeft = 0;
+
+    track.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      if (e.target.closest("button, a, input, select")) return;
+      isPointerDown = true;
+      startX = e.clientX;
+      startScrollLeft = track.scrollLeft;
+      track.classList.add("is-dragging");
+      pauseAuto();
     });
 
-    const singleSelectors = [
+    window.addEventListener("pointermove", (e) => {
+      if (!isPointerDown) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 6) {
+        track.dataset.justDragged = "1";
+      }
+      track.scrollLeft = startScrollLeft - dx;
+    });
+
+    const endDrag = () => {
+      if (!isPointerDown) return;
+      isPointerDown = false;
+      track.classList.remove("is-dragging");
+      setTimeout(() => {
+        delete track.dataset.justDragged;
+      }, 80);
+    };
+
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
+
+    // Pause automatic movement on hover, touch, focus, or manual scroll
+    ["mouseenter", "touchstart", "focusin"].forEach((evt) => {
+      track.addEventListener(evt, pauseAuto, { passive: true });
+    });
+
+    if (!prefersReducedMotion) {
+      autoTimer = setInterval(() => {
+        if (!isPaused && document.visibilityState === "visible") {
+          scrollNext();
+        }
+      }, 5200);
+    }
+  };
+
+  window.refreshCarousels = () => {
+    setupCarousel("custom-machines-grid", "machines-prev", "machines-next");
+    setupCarousel("services-carousel", "services-prev", "services-next");
+  };
+  window.refreshCarousels();
+
+  // 5. Scroll-Triggered Reveal Animations (IntersectionObserver)
+  const initScrollReveals = () => {
+    if (prefersReducedMotion || !("IntersectionObserver" in window)) return;
+    document.documentElement.classList.add("reveal-ready");
+
+    const selectors = [
       ".section-header",
-      ".owner-spotlight-card",
+      ".section-header-flex",
       ".split-visual",
       ".split-content",
-      ".segment-box",
+      ".stat-item",
+      ".gallery-card",
+      ".qpa-glass-card",
       ".location-info-card",
       ".google-profile-card",
       ".form-card",
-      ".trouble-action-box"
+      ".faq-item",
+      ".step-card",
+      ".segment-box",
+      ".taluk-card"
     ];
 
-    singleSelectors.forEach((sel) => {
-      document.querySelectorAll(sel).forEach((el) => {
+    selectors.forEach((sel) => {
+      document.querySelectorAll(sel).forEach((el, idx) => {
         el.classList.add("reveal-on-scroll");
-        if (el.classList.contains("split-visual") || el.classList.contains("owner-spotlight-card")) {
-          el.classList.add("reveal-scale");
-        }
+        el.style.setProperty("--reveal-delay", `${Math.min((idx % 3) * 45, 90)}ms`);
       });
     });
 
-    const revealObserver = new IntersectionObserver(
+    const revealEls = Array.from(document.querySelectorAll(".reveal-on-scroll"));
+
+    const revealVisibleInView = () => {
+      const vh = window.innerHeight || 900;
+      revealEls.forEach((el) => {
+        if (el.classList.contains("is-visible")) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= vh + 120 && rect.bottom >= -120) {
+          el.classList.add("is-visible");
+        }
+      });
+    };
+
+    const observer = new IntersectionObserver(
       (entries, obs) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
@@ -145,16 +271,24 @@
           }
         });
       },
-      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+      { threshold: 0.01, rootMargin: "120px 0px 120px 0px" }
     );
 
-    document.querySelectorAll(".reveal-on-scroll").forEach((el) => {
-      revealObserver.observe(el);
-    });
+    revealEls.forEach((el) => observer.observe(el));
+    revealVisibleInView();
+
+    let scrollRaf = null;
+    window.addEventListener("scroll", () => {
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = null;
+        revealVisibleInView();
+      });
+    }, { passive: true });
   };
   initScrollReveals();
 
-  // 5. Animated Technical / Trust Counters
+  // 6. Animated Trust Counters
   const initCounters = () => {
     const statNumbers = document.querySelectorAll(".stat-number");
     if (!statNumbers.length || prefersReducedMotion || !("IntersectionObserver" in window)) return;
@@ -164,13 +298,11 @@
       el.dataset.counted = "1";
       const raw = el.textContent.trim();
       const match = raw.match(/^([\d,]+)(.*)$/);
-      if (!match) return;
-      const suffix = match[2];
-      if (suffix.startsWith("/")) return; // Skip ratios like 24/7
+      if (!match || match[2].startsWith("/")) return;
       const target = parseInt(match[1].replace(/,/g, ""), 10);
       if (!target || isNaN(target)) return;
 
-      const duration = 1200;
+      const duration = 1100;
       const start = performance.now();
       const hadComma = match[1].includes(",");
 
@@ -178,7 +310,7 @@
         const progress = Math.min((now - start) / duration, 1);
         const eased = 1 - Math.pow(1 - progress, 3);
         const current = Math.round(target * eased);
-        el.textContent = (hadComma ? current.toLocaleString("en-IN") : current) + suffix;
+        el.textContent = (hadComma ? current.toLocaleString("en-IN") : current) + match[2];
         if (progress < 1) {
           requestAnimationFrame(step);
         } else {
@@ -188,23 +320,22 @@
       requestAnimationFrame(step);
     };
 
-    const statsObserver = new IntersectionObserver(
-      (entries, obs) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            animateValue(entry.target);
-            obs.unobserve(entry.target);
+    const obs = new IntersectionObserver(
+      (entries, o) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            animateValue(e.target);
+            o.unobserve(e.target);
           }
         });
       },
       { threshold: 0.3 }
     );
-
-    statNumbers.forEach((el) => statsObserver.observe(el));
+    statNumbers.forEach((el) => obs.observe(el));
   };
   initCounters();
 
-  // 6. Interactive 3D Card Tilt & Cyan Spotlight Tracking (Desktop hover only)
+  // 7. Interactive 3D Card Tilt & Cyan Spotlight Tracking (Desktop hover only)
   window.initInteractiveTiltCards = () => {
     if (!supportsHoverTilt) return;
     const cards = document.querySelectorAll(".custom-machine-card, .service-card");
@@ -214,12 +345,10 @@
 
       card.addEventListener("mousemove", (e) => {
         const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        const px = (x / rect.width) * 100;
-        const py = (y / rect.height) * 100;
-        const rx = ((y / rect.height) - 0.5) * -5;
-        const ry = ((x / rect.width) - 0.5) * 5;
+        const px = ((e.clientX - rect.left) / rect.width) * 100;
+        const py = ((e.clientY - rect.top) / rect.height) * 100;
+        const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -4.5;
+        const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 4.5;
         card.style.setProperty("--mx", `${px.toFixed(1)}%`);
         card.style.setProperty("--my", `${py.toFixed(1)}%`);
         card.style.setProperty("--rx", `${rx.toFixed(2)}deg`);
@@ -234,7 +363,193 @@
   };
   window.initInteractiveTiltCards();
 
-  // 7. Gallery Lightbox Modal
+  // 8. Quick Problem Assist (Privacy-First In-Memory Photo Preview & WhatsApp / Web Share API)
+  const initQuickProblemAssist = () => {
+    const qpaForm = document.getElementById("quickAssistForm");
+    if (!qpaForm) return;
+
+    const photoInput = document.getElementById("qpa-photo");
+    const uploadZone = document.getElementById("qpa-upload-zone");
+    const previewBox = document.getElementById("qpa-preview-box");
+    const previewImg = document.getElementById("qpa-preview-img");
+    const filenameEl = document.getElementById("qpa-preview-filename");
+    const replaceBtn = document.getElementById("qpa-btn-replace");
+    const removeBtn = document.getElementById("qpa-btn-remove");
+    const alertBox = document.getElementById("qpa-alert");
+
+    // Held ONLY in volatile JS closure memory; never persisted anywhere
+    let selectedPhotoFile = null;
+    let tempObjectUrl = null;
+    const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
+    const ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+    const ALLOWED_EXT = /\.(jpe?g|png|webp)$/i;
+
+    const showQpaAlert = (type, htmlMsg) => {
+      if (!alertBox) return;
+      alertBox.className = `qpa-alert ${type}`;
+      alertBox.innerHTML = htmlMsg;
+    };
+
+    const clearQpaAlert = () => {
+      if (!alertBox) return;
+      alertBox.className = "qpa-alert";
+      alertBox.innerHTML = "";
+    };
+
+    const clearPhotoMemory = () => {
+      if (tempObjectUrl) {
+        URL.revokeObjectURL(tempObjectUrl);
+        tempObjectUrl = null;
+      }
+      selectedPhotoFile = null;
+      if (photoInput) photoInput.value = "";
+      if (previewImg) previewImg.removeAttribute("src");
+      if (previewBox) previewBox.classList.remove("active");
+    };
+
+    const handlePhotoSelected = (file) => {
+      clearQpaAlert();
+      if (!file) return;
+
+      const validType = (file.type && ALLOWED_TYPES.includes(file.type.toLowerCase())) || ALLOWED_EXT.test(file.name);
+      if (!validType) {
+        clearPhotoMemory();
+        showQpaAlert("error", "Unsupported file format. Please choose a <strong>JPG, JPEG, PNG, or WEBP</strong> image.");
+        return;
+      }
+
+      if (file.size > MAX_FILE_BYTES) {
+        clearPhotoMemory();
+        showQpaAlert("error", "The selected image exceeds <strong>10 MB</strong>. Please select a smaller photo.");
+        return;
+      }
+
+      if (tempObjectUrl) URL.revokeObjectURL(tempObjectUrl);
+      selectedPhotoFile = file;
+      tempObjectUrl = URL.createObjectURL(file);
+
+      if (previewImg) previewImg.src = tempObjectUrl;
+      if (filenameEl) filenameEl.textContent = file.name;
+      if (previewBox) previewBox.classList.add("active");
+    };
+
+    if (photoInput) {
+      photoInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handlePhotoSelected(e.target.files[0]);
+        }
+      });
+    }
+
+    if (uploadZone) {
+      uploadZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        uploadZone.classList.add("dragover");
+      });
+      uploadZone.addEventListener("dragleave", () => uploadZone.classList.remove("dragover"));
+      uploadZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove("dragover");
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handlePhotoSelected(e.dataTransfer.files[0]);
+        }
+      });
+    }
+
+    if (replaceBtn && photoInput) {
+      replaceBtn.addEventListener("click", () => photoInput.click());
+    }
+
+    if (removeBtn) {
+      removeBtn.addEventListener("click", () => {
+        clearPhotoMemory();
+        clearQpaAlert();
+      });
+    }
+
+    window.addEventListener("pagehide", clearPhotoMemory);
+
+    qpaForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearQpaAlert();
+
+      const name = document.getElementById("qpa-name")?.value.trim() || "";
+      const phone = document.getElementById("qpa-phone")?.value.trim() || "";
+      const machine = document.getElementById("qpa-machine")?.value || "Domestic RO Purifier";
+      const problem = document.getElementById("qpa-problem")?.value || "Other Problem";
+      const desc = document.getElementById("qpa-desc")?.value.trim() || "";
+
+      if (!name) {
+        showQpaAlert("error", "Please enter your <strong>Customer Name</strong>.");
+        document.getElementById("qpa-name")?.focus();
+        return;
+      }
+
+      const digitsOnly = phone.replace(/\D/g, "");
+      if (digitsOnly.length < 10) {
+        showQpaAlert("error", "Please enter a valid <strong>10-digit Mobile Number</strong>.");
+        document.getElementById("qpa-phone")?.focus();
+        return;
+      }
+
+      const messageText =
+        `Hello VARUN AQUA TECH,\n\n` +
+        `*QUICK PROBLEM ASSIST REQUEST*\n` +
+        `Customer Name: ${name}\n` +
+        `Mobile Number: ${phone}\n` +
+        `Machine Type: ${machine}\n` +
+        `Problem: ${problem}\n` +
+        (desc ? `Description: ${desc}\n` : "") +
+        `\nPlease assist with inspection/service in Dharmapuri.`;
+
+      const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(messageText)}`;
+      const photoFileRef = selectedPhotoFile;
+      const photoName = photoFileRef ? photoFileRef.name : "";
+
+      if (photoFileRef && navigator.canShare && navigator.canShare({ files: [photoFileRef] })) {
+        try {
+          await navigator.share({
+            title: "VARUN AQUA TECH - Quick Problem Assist",
+            text: messageText,
+            files: [photoFileRef]
+          });
+          showQpaAlert(
+            "info",
+            `&#10003; Share sheet opened with your request and selected photo (<strong>${photoName}</strong>). Choose WhatsApp and send to <strong>+91 88380 55968</strong>. <a href="${whatsappUrl}" target="_blank" rel="noopener" style="color: var(--color-aqua); text-decoration: underline;">Or open WhatsApp directly &rarr;</a>`
+          );
+          clearPhotoMemory();
+          qpaForm.reset();
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") {
+            showQpaAlert(
+              "info",
+              `Share cancelled. <a href="${whatsappUrl}" target="_blank" rel="noopener" style="color: var(--color-aqua); text-decoration: underline;">Click here to open WhatsApp with your details</a> and attach <strong>${photoName}</strong> directly inside WhatsApp.`
+            );
+            return;
+          }
+          // Fall through to standard WhatsApp link with manual attachment instruction
+        }
+      }
+
+      window.open(whatsappUrl, "_blank", "noopener");
+
+      if (photoName) {
+        showQpaAlert(
+          "info",
+          `WhatsApp has been opened with your service request. Because this browser cannot automatically attach local image files to WhatsApp links, please attach your photo (<strong>${photoName}</strong>) manually inside the WhatsApp chat.`
+        );
+      } else {
+        showQpaAlert("info", "&#10003; WhatsApp opened with your Quick Problem Assist service request.");
+      }
+
+      clearPhotoMemory();
+      qpaForm.reset();
+    });
+  };
+  initQuickProblemAssist();
+
+  // 9. Gallery Lightbox Modal
   const galleryCards = document.querySelectorAll(".gallery-card");
   let lightbox = null;
 
@@ -256,7 +571,7 @@
         <button type="button" class="vat-lightbox-close" aria-label="Close gallery preview">&times;</button>
         <img class="vat-lightbox-img" src="" alt="">
         <div class="vat-lightbox-caption">
-          <h3 id="vat-lightbox-title" style="color: var(--color-white); margin-bottom: 0.35rem;"></h3>
+          <h3 id="vat-lightbox-title" style="color: var(--color-white); margin-bottom: 0.3rem;"></h3>
           <p id="vat-lightbox-desc" style="color: var(--color-text-muted); font-size: 0.9rem; margin: 0;"></p>
         </div>
       </div>
@@ -292,7 +607,7 @@
     }
   });
 
-  // 8. Problem/Trouble Selection Interaction
+  // 10. Trouble Cards (Used on Service Subpages)
   const troubleCards = document.querySelectorAll(".trouble-card");
   const serviceSelect = document.getElementById("service-select");
   const messageInput = document.getElementById("form-message");
@@ -301,9 +616,7 @@
     card.addEventListener("click", () => {
       troubleCards.forEach((c) => c.classList.remove("selected"));
       card.classList.add("selected");
-
       const issueName = card.getAttribute("data-issue") || card.querySelector(".trouble-name")?.textContent.trim();
-
       if (serviceSelect && issueName) {
         if (issueName.includes("leakage") || issueName.includes("flow") || issueName.includes("not working") || issueName.includes("performance")) {
           serviceSelect.value = "RO Repair";
@@ -315,19 +628,15 @@
           serviceSelect.value = "RO Maintenance";
         }
       }
-
       if (messageInput && issueName) {
         messageInput.value = `Issue reported: ${issueName}. Please assist with inspection/service in Dharmapuri.`;
       }
-
       const formSection = document.getElementById("contact-lead-section") || document.getElementById("service-form");
-      if (formSection) {
-        formSection.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+      if (formSection) formSection.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   });
 
-  // 9. FAQ Accordion Toggle
+  // 11. FAQ Accordion Toggle
   const faqItems = document.querySelectorAll(".faq-item");
   faqItems.forEach((item) => {
     const question = item.querySelector(".faq-question");
@@ -335,21 +644,18 @@
       question.addEventListener("click", () => {
         const isActive = item.classList.contains("active");
         faqItems.forEach((i) => i.classList.remove("active"));
-        if (!isActive) {
-          item.classList.add("active");
-        }
+        if (!isActive) item.classList.add("active");
       });
     }
   });
 
-  // 10. Contact Lead Form Submission
+  // 12. Standard Contact Lead Form Submission
   const leadForm = document.getElementById("leadForm");
   const formSuccess = document.getElementById("form-success-box");
 
   if (leadForm) {
     leadForm.addEventListener("submit", (e) => {
       e.preventDefault();
-
       const name = document.getElementById("form-name")?.value.trim() || "";
       const phone = document.getElementById("form-phone")?.value.trim() || "";
       const service = document.getElementById("service-select")?.value || "RO Service";
@@ -362,15 +668,14 @@
       }
 
       const text = `Hello VARUN AQUA TECH,\n\nName: ${name}\nPhone: ${phone}\nService Required: ${service}\nLocation: ${location}\nNotes: ${notes || "Need RO service support."}`;
-      const encoded = encodeURIComponent(text);
-      const whatsappUrl = `https://wa.me/918838055968?text=${encoded}`;
+      const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 
       if (formSuccess) {
         formSuccess.style.display = "block";
         formSuccess.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
 
-      window.open(whatsappUrl, "_blank");
+      window.open(whatsappUrl, "_blank", "noopener");
       leadForm.reset();
     });
   }

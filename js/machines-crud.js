@@ -118,10 +118,89 @@ const DEFAULT_MACHINES = [
     freeInstall: true,
     image: "assets/benchtop-filtration.jpg",
     description: "Concealed under-counter filtration system that keeps kitchen platforms 100% clean, delivering pure mineral water through a sleek chrome gooseneck faucet."
+  },
+  {
+    id: "cm-black-bronze-alkaline",
+    name: "Varun Black Bronze Digital Alkaline RO Purifier",
+    saleTitle: "Luxury Dark Glass Cabinet • Tri-Temp & Pure Dispense",
+    category: "Domestic",
+    price: 15499,
+    mrp: 20999,
+    rating: 4.9,
+    reviewCount: 41,
+    capacity: "18 LPH (10L Stainless Tank)",
+    stages: "9-Stage RO + UV + Alkaline + Active Copper",
+    idealFor: "Modern Villas, Modular Kitchens & Borewell Supply (Up to 2500 TDS)",
+    warranty: "1 Year Comprehensive Onsite Warranty",
+    badge: "Luxury Series • 26% OFF",
+    freeDelivery: true,
+    freeInstall: true,
+    image: "assets/varun-alkaline-hot-black.jpg",
+    description: "Matte-black and bronze flagship domestic purifier featuring digital filter telemetry, multi-tap dispensing, and food-grade mineral enhancement."
+  },
+  {
+    id: "cm-ss-25lph-cooler",
+    name: "Varun SS-304 25 LPH Commercial RO Dispenser",
+    saleTitle: "Compact Stainless Body • Digital Control Panel",
+    category: "Commercial",
+    price: 18500,
+    mrp: 24000,
+    rating: 4.9,
+    reviewCount: 47,
+    capacity: "25 Litres/Hour Continuous Flow",
+    stages: "6-Stage Commercial RO + UV + Heavy Carbon Block",
+    idealFor: "Showrooms, Boutiques, Dental Clinics, Tuitions & Offices",
+    warranty: "1 Year Onsite Commercial Warranty",
+    badge: "SS Body • 23% OFF",
+    freeDelivery: true,
+    freeInstall: true,
+    image: "assets/varun-ss-25lph-cooler.jpg",
+    description: "Compact brushed stainless-steel 25 LPH purifier built for daily commercial footfall with heavy-duty booster pump and digital TDS monitoring."
+  },
+  {
+    id: "cm-commercial-100lph",
+    name: "Varun Aqua Pro 100 LPH Commercial RO Plant",
+    saleTitle: "Dual Digital Meter Cabinet • Triple Pre-Filter Window",
+    category: "Commercial",
+    price: 38000,
+    mrp: 48000,
+    rating: 4.9,
+    reviewCount: 29,
+    capacity: "100 Litres/Hour Heavy Flow",
+    stages: "7-Stage Dual Membrane + 20-Inch Jumbo Pre-Filters",
+    idealFor: "Hotels, Messes, Bakeries, Tea Shops & High-Footfall Offices",
+    warranty: "1 Year Comprehensive Commercial Warranty",
+    badge: "Hotel Choice • 21% OFF",
+    freeDelivery: true,
+    freeInstall: true,
+    image: "assets/varun-commercial-100lph.jpg",
+    description: "Enclosed stainless steel 100 LPH commercial RO cabinet featuring twin digital TDS displays, visible triple jumbo housings, and lockable service panel."
+  },
+  {
+    id: "cm-industrial-1000lph",
+    name: "Varun Industrial SS-304 1000 LPH RO Plant",
+    saleTitle: "Turnkey Stainless Steel Skid • Dual Vessel & Control Panel",
+    category: "Industrial",
+    price: 145000,
+    mrp: 185000,
+    rating: 5.0,
+    reviewCount: 19,
+    capacity: "1000 Litres/Hour Industrial Flow",
+    stages: "Dual SS Sand & Carbon Vessels + 8040 Membranes + Vertical SS Pump",
+    idealFor: "Factories, Colleges, Wedding Halls, Packaged Water & Apartments",
+    warranty: "1 Year Turnkey Industrial Onsite Warranty",
+    badge: "Turnkey 1000 LPH • 22% OFF",
+    freeDelivery: true,
+    freeInstall: true,
+    image: "assets/reverse-osmosis-system.jpg",
+    description: "High-output 1000 LPH stainless-steel RO plant engineered for continuous industrial operation with automated pressure switches, flow rotameters, and vertical multistage pumps."
   }
 ];
 
 const PRESET_IMAGES = [
+  { label: "Varun Black Bronze Digital RO", path: "assets/varun-alkaline-hot-black.jpg" },
+  { label: "SS-304 25 LPH Commercial RO", path: "assets/varun-ss-25lph-cooler.jpg" },
+  { label: "Aqua Pro 100 LPH Commercial RO", path: "assets/varun-commercial-100lph.jpg" },
   { label: "Domestic Alkaline RO (Wall-Mounted)", path: "assets/bele-water-purifier.jpg" },
   { label: "Commercial 50 LPH Purifier Cabinet", path: "assets/bluetech-smart.jpg" },
   { label: "Smart Countertop RO Dispenser", path: "assets/premium-ro-dispenser.jpg" },
@@ -190,8 +269,10 @@ class MachineManager {
         const snapshot = await window.db.collection("products").get();
         if (!snapshot.empty) {
           const firestoreProducts = [];
+          const firestoreNames = new Set();
           snapshot.forEach(doc => {
             const d = doc.data();
+            if (d.name) firestoreNames.add(String(d.name).trim().toLowerCase());
             // Requirement: Public landing page displays active products
             if (d.active !== false) {
               const salePrice = Number(d.salePrice != null ? d.salePrice : (d.price != null ? d.price : 11999));
@@ -228,8 +309,14 @@ class MachineManager {
           });
 
           if (firestoreProducts.length > 0) {
-            loaded = firestoreProducts;
-            console.log(`[Firestore] Successfully retrieved ${loaded.length} active products from 'products' collection.`);
+            // If only 1 unseeded doc exists in Firestore, merge remaining genuine showroom models so carousel showcases full product line
+            if (snapshot.size < 2) {
+              const remainingDefaults = DEFAULT_MACHINES.filter(dm => !firestoreNames.has(dm.name.trim().toLowerCase()));
+              loaded = [...firestoreProducts, ...remainingDefaults];
+            } else {
+              loaded = firestoreProducts;
+            }
+            console.log(`[Firestore] Successfully retrieved ${loaded.length} products.`);
           }
         }
       } catch (firestoreErr) {
@@ -586,36 +673,35 @@ class MachineManager {
       const savings = mrp - price;
       const discountPercent = Math.max(10, Math.round((savings / mrp) * 100));
       const badgeText = m.badge || `${discountPercent}% OFF`;
-      const capChip = m.capacity ? m.capacity.split("(")[0].trim() : "";
 
       return `
-        <article class="custom-machine-card" style="--stagger-idx: ${idx};" data-id="${m.id}" onclick="machineManager.openDetailSheet('${m.id}')" title="Tap to view full specifications or order">
-          <div class="machine-card-image-wrap">
+        <article class="custom-machine-card" style="--stagger-idx: ${idx};" data-id="${m.id}">
+          <div class="machine-card-image-wrap" onclick="if(!this.closest('.carousel-track')?.dataset.justDragged) machineManager.openDetailSheet('${m.id}')">
             <span class="machine-card-badge">${badgeText}</span>
             <img src="${imgSrc}" alt="${m.name} - VARUN AQUA TECH" loading="lazy" onerror="this.src='${this.resolveImagePath('assets/bele-water-purifier.jpg')}';">
           </div>
 
           <div class="machine-card-body">
             <div class="machine-card-meta">
-              <span class="machine-card-cat">${m.category}</span>
+              <span class="machine-card-cat">${m.category} RO</span>
               <span class="machine-card-rating">★ ${m.rating || '4.9'}</span>
             </div>
 
-            <h3 class="machine-card-title">${m.name}</h3>
+            <h3 class="machine-card-title" onclick="if(!this.closest('.carousel-track')?.dataset.justDragged) machineManager.openDetailSheet('${m.id}')">${m.name}</h3>
 
-            ${capChip ? `
-            <div class="machine-card-specs-mini">
-              <span class="machine-spec-chip">⚡ ${capChip}</span>
-            </div>` : ""}
+            <div class="machine-card-specs-simple">
+              ${m.capacity ? `<div class="machine-spec-line"><span class="machine-spec-dot">&bull;</span><span>${m.capacity}</span></div>` : ""}
+              ${m.stages ? `<div class="machine-spec-line"><span class="machine-spec-dot">&bull;</span><span>${m.stages}</span></div>` : ""}
+            </div>
 
             <div class="machine-card-price-row">
               <span class="machine-card-price">₹${price.toLocaleString('en-IN')}</span>
               <span class="machine-card-mrp"><del>₹${mrp.toLocaleString('en-IN')}</del></span>
             </div>
 
-            <div class="machine-card-footer-tap">
-              <span>View Details</span>
-              <span class="tap-arrow">&rarr;</span>
+            <div class="machine-card-actions">
+              <button type="button" class="btn btn-secondary" onclick="event.stopPropagation(); machineManager.openDetailSheet('${m.id}')">View Details</button>
+              <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); machineManager.redirectToWhatsApp(machineManager.getById('${m.id}'))">Enquire Now</button>
             </div>
           </div>
         </article>
@@ -624,6 +710,9 @@ class MachineManager {
 
     if (typeof window.initInteractiveTiltCards === "function") {
       window.initInteractiveTiltCards();
+    }
+    if (typeof window.refreshCarousels === "function") {
+      window.refreshCarousels();
     }
   }
 
