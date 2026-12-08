@@ -542,11 +542,17 @@ class MachineManager {
     const container = document.getElementById("custom-machines-grid");
     if (!container) return;
 
+    const badgeEl = document.getElementById("catalog-models-badge");
+    if (badgeEl && this.machines.length > 0) {
+      const count = this.machines.length;
+      badgeEl.innerHTML = `💧 Pure Drinking Water &bull; ${count} Custom Built Model${count === 1 ? "" : "s"}`;
+    }
+
     if (this.machines.length === 0) {
       container.innerHTML = `
-        <div class="crud-empty-card" style="text-align: center; padding: 3.5rem 1.5rem; background: #FFFFFF; border: 2px dashed var(--color-border); border-radius: var(--radius-xl); grid-column: 1 / -1; box-shadow: var(--shadow-sm);">
+        <div class="crud-empty-card" style="text-align: center; padding: 3.5rem 1.5rem; border-radius: var(--radius-xl); grid-column: 1 / -1; box-shadow: var(--shadow-md);">
           <div style="font-size: 2.8rem; margin-bottom: 0.75rem;">⚙️</div>
-          <h3 style="color: var(--color-navy); margin-bottom: 0.5rem; font-size: 1.4rem;">Custom RO Machines Ready</h3>
+          <h3 style="color: var(--color-white); margin-bottom: 0.5rem; font-size: 1.4rem;">Custom RO Machines Ready</h3>
           <p style="color: var(--color-text-muted); max-width: 600px; margin: 0 auto 1.5rem auto; font-size: 0.95rem; line-height: 1.6;">
             Looking for a custom RO capacity machine for your home, commercial kitchen, clinic, or industry in Dharmapuri? Contact Selvam .V directly for customized specifications and fast delivery.
           </p>
@@ -563,9 +569,9 @@ class MachineManager {
 
     if (filtered.length === 0) {
       container.innerHTML = `
-        <div class="crud-empty-state" style="grid-column: 1 / -1; text-align: center; padding: 2.5rem; background: #fff; border-radius: var(--radius-lg); border: 1px solid var(--color-border);">
+        <div class="crud-empty-state" style="grid-column: 1 / -1; text-align: center; padding: 2.5rem; border-radius: var(--radius-lg);">
           <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🔍</div>
-          <h3 style="color: var(--color-navy);">No Matching Machines Found</h3>
+          <h3 style="color: var(--color-white);">No Matching Machines Found</h3>
           <p style="color: var(--color-text-muted); font-size: 0.95rem;">No machines matched "${this.searchQuery}" in category "${this.currentFilter}".</p>
           <button class="btn btn-secondary btn-sm" onclick="machineManager.resetFilters()">Clear Filters</button>
         </div>
@@ -573,16 +579,17 @@ class MachineManager {
       return;
     }
 
-    container.innerHTML = filtered.map(m => {
+    container.innerHTML = filtered.map((m, idx) => {
       const imgSrc = this.resolveImagePath(m.image);
       const price = m.price || 11999;
       const mrp = m.mrp || Math.round(price * 1.35);
       const savings = mrp - price;
       const discountPercent = Math.max(10, Math.round((savings / mrp) * 100));
       const badgeText = m.badge || `${discountPercent}% OFF`;
+      const capChip = m.capacity ? m.capacity.split("(")[0].trim() : "";
 
       return `
-        <article class="custom-machine-card" data-id="${m.id}" onclick="machineManager.openDetailSheet('${m.id}')" title="Tap to view full specifications, order, or customize">
+        <article class="custom-machine-card" style="--stagger-idx: ${idx};" data-id="${m.id}" onclick="machineManager.openDetailSheet('${m.id}')" title="Tap to view full specifications or order">
           <div class="machine-card-image-wrap">
             <span class="machine-card-badge">${badgeText}</span>
             <img src="${imgSrc}" alt="${m.name} - VARUN AQUA TECH" loading="lazy" onerror="this.src='${this.resolveImagePath('assets/bele-water-purifier.jpg')}';">
@@ -596,19 +603,28 @@ class MachineManager {
 
             <h3 class="machine-card-title">${m.name}</h3>
 
+            ${capChip ? `
+            <div class="machine-card-specs-mini">
+              <span class="machine-spec-chip">⚡ ${capChip}</span>
+            </div>` : ""}
+
             <div class="machine-card-price-row">
               <span class="machine-card-price">₹${price.toLocaleString('en-IN')}</span>
               <span class="machine-card-mrp"><del>₹${mrp.toLocaleString('en-IN')}</del></span>
             </div>
 
             <div class="machine-card-footer-tap">
-              <span>View Specs &amp; Order</span>
+              <span>View Details</span>
               <span class="tap-arrow">&rarr;</span>
             </div>
           </div>
         </article>
       `;
     }).join("");
+
+    if (typeof window.initInteractiveTiltCards === "function") {
+      window.initInteractiveTiltCards();
+    }
   }
 
   openDetailSheet(machineId) {
@@ -666,28 +682,36 @@ class MachineManager {
           <h4 class="sheet-section-heading">Technical Specifications</h4>
           <div class="sheet-specs-grid">
             <div class="sheet-spec-item">
-              <span class="sheet-spec-icon">⚡</span>
+              <span class="sheet-spec-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+              </span>
               <div>
                 <div class="sheet-spec-label">Capacity / Flow</div>
                 <div class="sheet-spec-val">${m.capacity}</div>
               </div>
             </div>
             <div class="sheet-spec-item">
-              <span class="sheet-spec-icon">🛡️</span>
+              <span class="sheet-spec-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              </span>
               <div>
                 <div class="sheet-spec-label">Purification Stages</div>
                 <div class="sheet-spec-val">${m.stages}</div>
               </div>
             </div>
             <div class="sheet-spec-item">
-              <span class="sheet-spec-icon">💧</span>
+              <span class="sheet-spec-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+              </span>
               <div>
                 <div class="sheet-spec-label">Ideal Water Source</div>
                 <div class="sheet-spec-val">${m.idealFor}</div>
               </div>
             </div>
             <div class="sheet-spec-item">
-              <span class="sheet-spec-icon">🏅</span>
+              <span class="sheet-spec-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
+              </span>
               <div>
                 <div class="sheet-spec-label">Warranty Coverage</div>
                 <div class="sheet-spec-val">${m.warranty || '1 Year Comprehensive Onsite Warranty'}</div>
