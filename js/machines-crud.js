@@ -261,19 +261,17 @@ class MachineManager {
   }
 
   async loadMachines() {
-    let loaded = null;
+    let loaded = [];
 
-    // 1. Retrieve active products from Cloud Firestore collection "products"
+    // Retrieve ONLY active products managed via Admin Panel in Cloud Firestore ("products" collection)
     if (window.db) {
       try {
         const snapshot = await window.db.collection("products").get();
         if (!snapshot.empty) {
           const firestoreProducts = [];
-          const firestoreNames = new Set();
           snapshot.forEach(doc => {
             const d = doc.data();
-            if (d.name) firestoreNames.add(String(d.name).trim().toLowerCase());
-            // Requirement: Public landing page displays active products
+            // Requirement: Public landing & catalogue pages display only active Admin Panel products
             if (d.active !== false) {
               const salePrice = Number(d.salePrice != null ? d.salePrice : (d.price != null ? d.price : 11999));
               const origPrice = Number(d.originalPrice != null ? d.originalPrice : (d.mrp != null ? d.mrp : Math.round(salePrice * 1.35)));
@@ -307,70 +305,22 @@ class MachineManager {
               });
             }
           });
-
-          if (firestoreProducts.length > 0) {
-            // If only 1 unseeded doc exists in Firestore, merge remaining genuine showroom models so carousel showcases full product line
-            if (snapshot.size < 2) {
-              const remainingDefaults = DEFAULT_MACHINES.filter(dm => !firestoreNames.has(dm.name.trim().toLowerCase()));
-              loaded = [...firestoreProducts, ...remainingDefaults];
-            } else {
-              loaded = firestoreProducts;
-            }
-            console.log(`[Firestore] Successfully retrieved ${loaded.length} products.`);
-          }
+          loaded = firestoreProducts;
+          console.log(`[Firestore] Successfully retrieved ${loaded.length} Admin Panel products.`);
         }
       } catch (firestoreErr) {
-        console.warn("[Firestore] Could not retrieve products from Firestore (using fallback):", firestoreErr);
+        console.warn("[Firestore] Could not retrieve products from Firestore:", firestoreErr);
       }
-    }
-
-    // 2. Fallback to API / static data / localStorage if Firestore is empty or offline
-    if (!loaded) {
-      try {
-        let res = await fetch("/api/machines", { cache: "no-store" });
-        if (!res.ok) {
-          res = await fetch(this.resolveImagePath("data/machines.json"), { cache: "no-store" });
-        }
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
-            loaded = data;
-          }
-        }
-      } catch (e) {
-        console.log("Using localStorage fallback for machines:", e);
-      }
-    }
-
-    if (!loaded) {
-      const saved = localStorage.getItem("varun_custom_machines");
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            loaded = parsed;
-          }
-        } catch (e) {
-          console.error("Failed to parse saved machines", e);
-        }
-      }
-    }
-
-    // If loaded data is missing price or empty, upgrade with DEFAULT_MACHINES
-    if (!loaded || loaded.length === 0 || !loaded[0].price) {
-      loaded = [...DEFAULT_MACHINES];
-    } else {
-      loaded = loaded.filter(m => m.id !== "cm-spare-parts-kit");
     }
 
     this.machines = loaded;
-    this.persistLocalOnly();
+    try {
+      localStorage.removeItem("varun_custom_machines");
+    } catch (e) {}
   }
 
   persistLocalOnly() {
-    try {
-      localStorage.setItem("varun_custom_machines", JSON.stringify(this.machines));
-    } catch (e) {}
+    // Public catalog no longer caches fallback machine lists in localStorage
   }
 
   async persist() {
@@ -636,8 +586,11 @@ class MachineManager {
     }
 
     if (this.machines.length === 0) {
+      if (badgeEl) {
+        badgeEl.innerHTML = `💧 Pure Drinking Water &bull; Custom Built Models`;
+      }
       container.innerHTML = `
-        <div class="crud-empty-card" style="text-align: center; padding: 3.5rem 1.5rem; border-radius: var(--radius-xl); grid-column: 1 / -1; box-shadow: var(--shadow-md);">
+        <div class="crud-empty-card" style="width: 100%; flex: 1 0 100%; text-align: center; padding: 3.5rem 1.5rem; border-radius: var(--radius-xl); grid-column: 1 / -1; box-shadow: var(--shadow-md);">
           <div style="font-size: 2.8rem; margin-bottom: 0.75rem;">⚙️</div>
           <h3 style="color: var(--color-white); margin-bottom: 0.5rem; font-size: 1.4rem;">Custom RO Machines Ready</h3>
           <p style="color: var(--color-text-muted); max-width: 600px; margin: 0 auto 1.5rem auto; font-size: 0.95rem; line-height: 1.6;">
@@ -656,7 +609,7 @@ class MachineManager {
 
     if (filtered.length === 0) {
       container.innerHTML = `
-        <div class="crud-empty-state" style="grid-column: 1 / -1; text-align: center; padding: 2.5rem; border-radius: var(--radius-lg);">
+        <div class="crud-empty-state" style="width: 100%; flex: 1 0 100%; grid-column: 1 / -1; text-align: center; padding: 2.5rem; border-radius: var(--radius-lg);">
           <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🔍</div>
           <h3 style="color: var(--color-white);">No Matching Machines Found</h3>
           <p style="color: var(--color-text-muted); font-size: 0.95rem;">No machines matched "${this.searchQuery}" in category "${this.currentFilter}".</p>
