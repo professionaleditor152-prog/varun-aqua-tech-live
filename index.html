@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@400;500;600;700&family=Outfit:wght@300;400&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261208_typography">
+  <link rel="stylesheet" href="css/style.css?v=20261208_nocrop">
 
   <script type="application/ld+json">
   {
@@ -132,7 +132,7 @@
         <img src="assets/logo.png" alt="VARUN AQUA TECH Logo" class="brand-logo-img">
         <div class="brand-text-block">
           <span class="brand-text-name">VARUN <span style="color: var(--color-cyan);">AQUA TECH</span></span>
-          <span class="brand-text-owner">Dharmapuri &bull; Selvam .V</span>
+          <span class="brand-text-owner">Dharmapuri</span>
         </div>
       </a>
 
@@ -151,6 +151,10 @@
           <span>&#128222;</span> +91 88380 55968
         </a>
         <a href="#quick-problem-assist" class="btn btn-primary btn-sm">Quick Assist</a>
+        <button type="button" class="theme-switch-btn" id="btn-theme-switch" aria-label="Switch background color between Dark and White" title="Switch White / Dark background">
+          <span class="theme-switch-icon" aria-hidden="true">&#9728;&#65039;</span>
+          <span class="theme-switch-label">White</span>
+        </button>
         <button type="button" class="header-cart-btn" id="btn-header-cart" onclick="machineManager.openCartDrawer()" aria-label="View Shopping Cart">
           <span class="header-cart-icon">🛒</span>
           <span class="header-cart-badge" id="header-cart-badge">0</span>
@@ -198,40 +202,32 @@
   </aside>
 
   <main id="main-content">
-    <!-- 1. COMPACT CINEMATIC HERO WITH UPLOADED PURE WATER VISUAL & FOUNDER PORTRAIT -->
-    <section class="hero-section">
-      <img src="assets/hero-family-water.jpg" alt="Pure Drinking Water at Home - VARUN AQUA TECH" class="hero-bg-photo" loading="eager">
-      <div class="hero-bg-scrim" aria-hidden="true"></div>
-      <div class="container">
-        <div class="hero-grid">
-          <div class="hero-content">
-            <div class="hero-badge-container">
-              <span class="badge badge-aqua">💧 Dharmapuri &bull; Pure Drinking Water Solutions</span>
-            </div>
-            <h1 class="hero-title">VARUN <span class="hero-accent">AQUA TECH</span></h1>
-            <p class="hero-subtitle-thin">RO Water Purifier Sales, Installation &amp; Service in Dharmapuri</p>
-            <p class="hero-description">
-              VARUN AQUA TECH delivers domestic and commercial RO water purifiers, custom multi-stage filtration systems, and doorstep servicing across Dharmapuri and surrounding areas.
-            </p>
+    <!-- 1. MOBILE-FIRST RESPONSIVE HERO (BLENDED PORTRAIT/LANDSCAPE + FOUNDER SHOWCASE) -->
+    <section class="hero-section hero-lifestyle" id="hero">
+      <div class="hero-media-frame">
+        <img src="assets/hero-desktop.jpg?v=20261208_nocrop" alt="Mother and daughter enjoying pure drinking water at home - VARUN AQUA TECH" class="hero-bg-photo" width="1024" height="768" fetchpriority="high" decoding="async">
+        <div class="hero-bg-scrim" aria-hidden="true"></div>
+      </div>
 
-            <!-- Verified Founder Introduction -->
-            <div class="hero-founder-intro">
-              <div class="founder-eyebrow">FOUNDER &amp; LEADERSHIP &bull; VARUN AQUA TECH</div>
-              <div class="founder-heading-line">Meet Our Founder &mdash; <span>Selvam .V</span></div>
-              <p class="founder-quote">
-                Building reliable water purification solutions with a commitment to quality and customer satisfaction.
-              </p>
+      <div class="container hero-overlay-container">
+        <div class="hero-grid">
+          <div class="hero-content hero-content-minimal">
+            <div class="hero-badge-container">
+              <span class="badge badge-aqua">💧 Dharmapuri &bull; Pure Drinking Water</span>
             </div>
+            <h1 class="hero-title hero-title-clean">VARUN <span class="hero-accent">AQUA TECH</span></h1>
+            <p class="hero-subtitle-clean">Premium RO Water Purifiers for Every Home.</p>
 
             <div class="hero-ctas">
-              <a href="#custom-machines" class="btn btn-primary btn-lg">Explore Machines &rarr;</a>
-              <a href="#contact-lead-section" class="btn btn-secondary btn-lg">Contact Us</a>
+              <a href="#custom-machines" class="btn btn-primary btn-lg">Explore Machines &darr;</a>
             </div>
 
-            <div class="hero-trust-points">
-              <div class="trust-item"><span class="trust-check">&#10003;</span> Free Installation on New Purifiers</div>
-              <div class="trust-item"><span class="trust-check">&#10003;</span> 15+ Years Experience &bull; 5,000+ Services</div>
-              <div class="trust-item"><span class="trust-check">&#10003;</span> Doorstep Support &amp; AMC</div>
+            <div class="hero-trust-inline" aria-label="Key Trust Highlights">
+              <span><strong>15+</strong> Years Experience</span>
+              <span class="trust-sep" aria-hidden="true">&bull;</span>
+              <span><strong>5,000+</strong> Services</span>
+              <span class="trust-sep" aria-hidden="true">&bull;</span>
+              <span>Free Installation</span>
             </div>
           </div>
 
@@ -251,18 +247,14 @@
       </div>
     </section>
 
-    <!-- 2. PRIMARY FOCUS: OUR MACHINES & PRODUCTS HORIZONTAL CAROUSEL -->
-    <section class="section" id="custom-machines">
+    <!-- 2. ONE-SWIPE MACHINE CATALOGUE (2-COL MOBILE GRID / ADMIN FIRESTORE SYNCED) -->
+    <section class="section machines-catalogue-section" id="custom-machines">
       <div class="container">
         <div class="section-header-flex">
           <div>
             <span class="badge badge-aqua" id="catalog-models-badge">💧 Pure Drinking Water &bull; Custom Built Models</span>
-            <h2>Our Machines &amp; Products</h2>
-            <p class="section-subtitle">Explore Advanced Water Purification Solutions &mdash; calibrated for Dharmapuri water conditions.</p>
-          </div>
-          <div class="carousel-header-controls" aria-label="Machines Carousel Controls">
-            <button type="button" class="carousel-nav-btn" id="machines-prev" aria-label="Previous machine">&lsaquo;</button>
-            <button type="button" class="carousel-nav-btn" id="machines-next" aria-label="Next machine">&rsaquo;</button>
+            <h2>Our Machines</h2>
+            <p class="section-subtitle">Find the Right Purifier for Your Needs.</p>
           </div>
         </div>
 
@@ -270,7 +262,7 @@
         <div class="crud-toolbar">
           <div class="crud-search-wrap">
             <span class="crud-search-icon">&#128269;</span>
-            <input type="text" id="machine-search-input" class="crud-search-input" placeholder="Search machine, capacity, filtration..." aria-label="Search purifiers">
+            <input type="text" id="machine-search-input" class="crud-search-input" placeholder="Search purifier or capacity..." aria-label="Search purifiers">
           </div>
 
           <div class="crud-filter-group" aria-label="Machine Categories">
@@ -287,15 +279,15 @@
           </div>
         </div>
 
-        <!-- Horizontal Scrolling Product Carousel (Populated by js/machines-crud.js) -->
-        <div class="carousel-wrapper">
-          <div id="custom-machines-grid" class="custom-machines-grid carousel-track machines-carousel-track" data-carousel="machines">
-            <!-- Rendered dynamically -->
+        <!-- Clean Responsive Product Grid (2-Column Mobile, Multi-Column Desktop) -->
+        <div class="machines-grid-wrap">
+          <div id="custom-machines-grid" class="custom-machines-grid">
+            <!-- Rendered dynamically from Admin Panel Firestore -->
           </div>
         </div>
 
         <div style="text-align: center; margin-top: 0.75rem;">
-          <p style="font-size: 0.9rem; color: var(--color-text-muted); margin-bottom: 0;">
+          <p style="font-size: 0.88rem; color: var(--color-text-muted); margin-bottom: 0;">
             Need a custom capacity unit? <a href="custom-machines/" style="color: var(--color-cyan); font-weight: 600;">View Full Machine Catalogue &rarr;</a> or call <a href="tel:+918838055968" style="color: var(--color-cyan); font-weight: 600;">+91 88380 55968</a>.
           </p>
         </div>
@@ -487,87 +479,6 @@
             <div class="btn-group">
               <a href="about/" class="btn btn-secondary">Read More About Us</a>
               <a href="#quick-problem-assist" class="btn btn-primary">Quick Problem Assist</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Compact Trust Stats -->
-        <div class="stats-grid" style="margin-top: 2.5rem;" aria-label="Trust Statistics">
-          <div class="stat-item">
-            <div class="stat-number">15+</div>
-            <div class="stat-label">Years Experience</div>
-            <div class="stat-subtext">Water purification specialists</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-number">5,000+</div>
-            <div class="stat-label">Services Completed</div>
-            <div class="stat-subtext">Trusted across Dharmapuri</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-number">100%</div>
-            <div class="stat-label">Doorstep Service</div>
-            <div class="stat-subtext">Covering all 7 taluks</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-number">24/7</div>
-            <div class="stat-label">Customer Support</div>
-            <div class="stat-subtext">Always reachable on phone</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Field Work & Showroom Gallery -->
-    <section class="section section-bg-light" id="gallery-showcase">
-      <div class="container">
-        <div class="section-header">
-          <span class="badge badge-aqua">Quality &amp; Facilities</span>
-          <h2>Genuine Spares &amp; Real Field Work</h2>
-          <p>Tap any photo below to inspect our TDS testing equipment, genuine spares, commercial skids, and showroom service center.</p>
-        </div>
-
-        <div class="gallery-grid">
-          <div class="gallery-card">
-            <div class="gallery-card-img-wrap">
-              <span class="gallery-card-badge">Purity Testing</span>
-              <img src="assets/water-tds-testing.jpg" alt="Water TDS Testing by VARUN AQUA TECH Technician" loading="lazy">
-            </div>
-            <div class="gallery-card-body">
-              <h3 class="gallery-card-title">Digital TDS Testing</h3>
-              <p class="gallery-card-desc">Calibrated input vs output TDS check on every doorstep service.</p>
-            </div>
-          </div>
-
-          <div class="gallery-card">
-            <div class="gallery-card-img-wrap">
-              <span class="gallery-card-badge">100% Genuine</span>
-              <img src="assets/ro-spare-parts.jpg" alt="Genuine RO Spare Parts and Filters" loading="lazy">
-            </div>
-            <div class="gallery-card-body">
-              <h3 class="gallery-card-title">Authentic Spares</h3>
-              <p class="gallery-card-desc">Booster pumps, copper alkaline cartridges, CTO blocks &amp; TFC membranes.</p>
-            </div>
-          </div>
-
-          <div class="gallery-card">
-            <div class="gallery-card-img-wrap">
-              <span class="gallery-card-badge">Showroom</span>
-              <img src="assets/storefront-showroom.jpg" alt="VARUN AQUA TECH Showroom Desk" loading="lazy">
-            </div>
-            <div class="gallery-card-body">
-              <h3 class="gallery-card-title">Dharmapuri Care Center</h3>
-              <p class="gallery-card-desc">Visit us at Bosinaickenhalli, Harur Main Road for live demos &amp; consultation.</p>
-            </div>
-          </div>
-
-          <div class="gallery-card">
-            <div class="gallery-card-img-wrap">
-              <span class="gallery-card-badge">Commercial Skids</span>
-              <img src="assets/commercial-plant.jpg" alt="Commercial Industrial RO Skid Frame" loading="lazy">
-            </div>
-            <div class="gallery-card-body">
-              <h3 class="gallery-card-title">Commercial Skid Plants</h3>
-              <p class="gallery-card-desc">Stainless steel skid plants for schools, clinics, and industries.</p>
             </div>
           </div>
         </div>
@@ -933,20 +844,12 @@
     </svg>
   </a>
 
-  <div class="mobile-sticky-bar" aria-label="Mobile Quick Actions">
-    <div class="mobile-bar-inner">
-      <a href="tel:+918838055968" class="mobile-bar-btn call-btn"><span>&#128222;</span> Call</a>
-      <a href="https://wa.me/918838055968" class="mobile-bar-btn whatsapp-btn" target="_blank" rel="noopener"><span>&#128172;</span> WhatsApp</a>
-      <a href="#quick-problem-assist" class="mobile-bar-btn book-btn"><span>&#128295;</span> Quick Assist</a>
-    </div>
-  </div>
-
   <!-- Firebase SDK (v10 compat) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="js/firebase-config.js"></script>
-  <script src="js/main.js?v=20261208_typography"></script>
-  <script src="js/machines-crud.js?v=20261208_admin_only"></script>
+  <script src="js/main.js?v=20261208_theme_switch"></script>
+  <script src="js/machines-crud.js?v=20261208_theme_switch"></script>
 </body>
 </html>

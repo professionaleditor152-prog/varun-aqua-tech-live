@@ -644,7 +644,6 @@ class MachineManager {
 
             <div class="machine-card-specs-simple">
               ${m.capacity ? `<div class="machine-spec-line"><span class="machine-spec-dot">&bull;</span><span>${m.capacity}</span></div>` : ""}
-              ${m.stages ? `<div class="machine-spec-line"><span class="machine-spec-dot">&bull;</span><span>${m.stages}</span></div>` : ""}
             </div>
 
             <div class="machine-card-price-row">
@@ -654,7 +653,7 @@ class MachineManager {
 
             <div class="machine-card-actions">
               <button type="button" class="btn btn-secondary" onclick="event.stopPropagation(); machineManager.openDetailSheet('${m.id}')">View Details</button>
-              <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); machineManager.redirectToWhatsApp(machineManager.getById('${m.id}'))">Enquire Now</button>
+              <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); machineManager.addToCart('${m.id}'); var b=this; b.innerText='✓ Added'; setTimeout(function(){ b.innerText='Add to Cart'; }, 1200);">Add to Cart</button>
             </div>
           </div>
         </article>

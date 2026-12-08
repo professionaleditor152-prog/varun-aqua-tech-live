@@ -3,6 +3,58 @@
   const supportsHoverTilt = window.matchMedia("(hover: hover) and (pointer: fine)").matches && !prefersReducedMotion;
   const WHATSAPP_NUMBER = "918838055968";
 
+  // 0. White / Dark Background Theme Switcher
+  const initThemeSwitcher = () => {
+    if (document.body.classList.contains("admin-page")) return;
+    let btn = document.getElementById("btn-theme-switch");
+    if (!btn) {
+      const ctaGroup = document.querySelector(".header-cta-group");
+      if (ctaGroup) {
+        btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = "btn-theme-switch";
+        btn.className = "theme-switch-btn";
+        btn.setAttribute("aria-label", "Switch background color between Dark and White");
+        btn.title = "Switch White / Dark background";
+        btn.innerHTML = '<span class="theme-switch-icon" aria-hidden="true">&#9728;&#65039;</span><span class="theme-switch-label">White</span>';
+        const cartBtn = document.getElementById("btn-header-cart");
+        const menuBtn = ctaGroup.querySelector(".mobile-menu-btn");
+        ctaGroup.insertBefore(btn, cartBtn || menuBtn || null);
+      }
+    }
+
+    const applyTheme = (theme) => {
+      const isLight = theme === "light";
+      document.documentElement.dataset.theme = isLight ? "light" : "dark";
+      if (btn) {
+        const iconEl = btn.querySelector(".theme-switch-icon");
+        const labelEl = btn.querySelector(".theme-switch-label");
+        if (iconEl) iconEl.innerHTML = isLight ? "&#127769;" : "&#9728;&#65039;";
+        if (labelEl) labelEl.textContent = isLight ? "Dark" : "White";
+        btn.setAttribute("aria-pressed", String(isLight));
+      }
+    };
+
+    let savedTheme = "dark";
+    try {
+      const stored = localStorage.getItem("varun_theme");
+      if (stored === "light" || stored === "dark") savedTheme = stored;
+    } catch (e) {}
+    applyTheme(savedTheme);
+
+    if (btn) {
+      btn.addEventListener("click", () => {
+        const current = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+        const next = current === "light" ? "dark" : "light";
+        applyTheme(next);
+        try {
+          localStorage.setItem("varun_theme", next);
+        } catch (e) {}
+      });
+    }
+  };
+  initThemeSwitcher();
+
   // 1. Mobile Navigation Drawer
   const menuBtn = document.querySelector(".mobile-menu-btn");
   const navDrawer = document.querySelector(".mobile-nav-drawer");
