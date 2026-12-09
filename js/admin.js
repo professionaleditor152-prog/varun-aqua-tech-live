@@ -37,13 +37,24 @@
       this.filterCategory = "all";
       this.searchQuery = "";
       this.editingId = null;
+      this.promoBanner = {
+        enabled: true,
+        slots: {
+          1: "assets/newyear-2027-desktop.jpg",
+          2: "assets/newyear-2027-mobile.jpg",
+          3: "assets/newyear-2027-slide3.jpg",
+          4: "assets/newyear-2027-slide4.jpg"
+        }
+      };
 
       this.init();
     }
 
     init() {
       this.bindAuthEvents();
+      this.bindPromoBannerEvents();
       this.renderPresetPicker();
+      this.renderPromoPreviews();
       this.listenAuthState();
     }
 
@@ -273,8 +284,22 @@
 
         const snap = await window.db.collection("products").get();
         const list = [];
+        let foundMeta = null;
+        const foundSlots = {};
         snap.forEach(doc => {
           const d = doc.data();
+          if (doc.id === "__promo_banner_2027__") {
+            foundMeta = d;
+            return;
+          }
+          const slotMatch = doc.id.match(/^__promo_banner_2027_slot_([1-4])__$/);
+          if (slotMatch || d.isPromoBanner === true) {
+            const slotNum = slotMatch ? Number(slotMatch[1]) : Number(d.slotIndex);
+            if (slotNum >= 1 && slotNum <= 4) {
+              foundSlots[slotNum] = d.image != null ? String(d.image) : "";
+            }
+            return;
+          }
           list.push({
             id: doc.id,
             name: d.name || "Untitled Product",
@@ -298,6 +323,21 @@
         });
 
         this.products = list;
+        if (foundMeta) {
+          this.promoBanner.enabled = foundMeta.enabled !== false;
+          if (foundSlots[1] === undefined && foundMeta.desktopImage !== undefined) {
+            foundSlots[1] = String(foundMeta.desktopImage);
+          }
+          if (foundSlots[2] === undefined && foundMeta.mobileImage !== undefined) {
+            foundSlots[2] = String(foundMeta.mobileImage);
+          }
+        }
+        [1, 2, 3, 4].forEach(n => {
+          if (foundSlots[n] !== undefined) {
+            this.promoBanner.slots[n] = foundSlots[n];
+          }
+        });
+        this.renderPromoPreviews();
         this.updateStats();
         this.renderProductList();
       } catch (err) {
@@ -706,6 +746,139 @@
         if (seedBtn) {
           seedBtn.disabled = false;
           seedBtn.innerHTML = `📥 Seed 10 Models to Firestore`;
+        }
+      }
+    }
+
+    /* ============================================================
+       PROMOTIONAL BANNER CONTROLS (4 IMAGES PERSISTED TO FIRESTORE)
+       ============================================================ */
+    bindPromoBannerEvents() {
+      [1, 2, 3, 4].forEach(slot => {
+        const fileInput = document.getElementById(`promo-slot-file-${slot}`);
+        const removeBtn = document.getElementById(`btn-remove-promo-${slot}`);
+        const maxWidth = slot === 2 ? 960 : 1280;
+
+        if (fileInput) {
+          fileInput.addEventListener("change", async (e) => {
+            if (e.target.files && e.target.files[0]) {
+              this.promoBanner.slots[slot] = await this.bannerFileToDataUrl(e.target.files[0], maxWidth);
+              this.renderPromoPreviews();
+              fileInput.value = "";
+            }
+          });
+        }
+
+        if (removeBtn) {
+          removeBtn.addEventListener("click", () => {
+            this.promoBanner.slots[slot] = "";
+            this.renderPromoPreviews();
+          });
+        }
+      });
+
+      const enabledCheck = document.getElementById("promo-enabled-check");
+      const saveBtn = document.getElementById("btn-save-promo-banner");
+
+      if (enabledCheck) {
+        enabledCheck.addEventListener("change", (e) => {
+          this.promoBanner.enabled = Boolean(e.target.checked);
+        });
+      }
+
+      if (saveBtn) {
+        saveBtn.addEventListener("click", () => this.savePromoBanner());
+      }
+    }
+
+    bannerFileToDataUrl(file, maxWidth = 1280) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    renderPromoPreviews() {
+      const enabledCheck = document.getElementById("promo-enabled-check");
+      if (enabledCheck) {
+        enabledCheck.checked = this.promoBanner.enabled !== false;
+      }
+
+      [1, 2, 3, 4].forEach(slot => {
+        const imgEl = document.getElementById(`promo-slot-preview-${slot}`);
+        if (!imgEl) return;
+        const src = this.promoBanner.slots[slot];
+        if (src) {
+          imgEl.src = this.resolveImg(src);
+          imgEl.style.display = "block";
+        } else {
+          imgEl.removeAttribute("src");
+          imgEl.style.display = "none";
+        }
+      });
+    }
+
+    async savePromoBanner() {
+      if (!window.db) {
+        alert("Firestore is not initialized.");
+        return;
+      }
+
+      const saveBtn = document.getElementById("btn-save-promo-banner");
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = `<span class="spinner-sm"></span> Publishing to Firestore...`;
+      }
+
+      try {
+        const enabledCheck = document.getElementById("promo-enabled-check");
+        const isEnabled = enabledCheck ? enabledCheck.checked : this.promoBanner.enabled !== false;
+        const now = new Date().toISOString();
+
+        // Store settings doc + 1 separate slot doc per image so all 4 custom uploads fit comfortably under Firestore 1MB/doc limit
+        await window.db.collection("products").doc("__promo_banner_2027__").set({
+          isPromoBanner: true,
+          enabled: isEnabled,
+          slotCount: 4,
+          updatedAt: now
+        }, { merge: true });
+
+        for (const slot of [1, 2, 3, 4]) {
+          await window.db.collection("products").doc(`__promo_banner_2027_slot_${slot}__`).set({
+            isPromoBanner: true,
+            slotIndex: slot,
+            image: this.promoBanner.slots[slot] || "",
+            updatedAt: now
+          });
+        }
+
+        this.promoBanner.enabled = isEnabled;
+        this.showToast("All 4 banner images published live to Firestore!");
+      } catch (err) {
+        console.error("Promo banner save error:", err);
+        alert("Failed to publish promotional banner: " + (err.message || err));
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = "Save and Publish";
         }
       }
     }

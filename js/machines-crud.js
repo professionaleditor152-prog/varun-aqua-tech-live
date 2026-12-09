@@ -260,8 +260,78 @@ class MachineManager {
     this.updateCartUI();
   }
 
+  applyPromoBanner(promoState) {
+    const section = document.getElementById("promo-banner-section");
+    const slidesWrap = document.getElementById("promo-slides");
+    if (!section || !slidesWrap) return;
+
+    if (this.promoTimer) {
+      clearInterval(this.promoTimer);
+      this.promoTimer = null;
+    }
+
+    const defaults = [
+      "assets/newyear-2027-desktop.jpg",
+      "assets/newyear-2027-mobile.jpg",
+      "assets/newyear-2027-slide3.jpg",
+      "assets/newyear-2027-slide4.jpg"
+    ];
+
+    const hasMeta = promoState && promoState.meta && typeof promoState.meta === "object";
+    const enabled = hasMeta ? promoState.meta.enabled !== false : true;
+    const isDesktop = window.innerWidth >= 901;
+
+    // Resolve all 4 slots (preserving empty removed slots cleanly once Admin saves custom config)
+    const resolved = [1, 2, 3, 4].map((slotIdx, idx) => {
+      const slotVal = promoState && promoState.slots && promoState.slots[slotIdx];
+      if (slotVal !== undefined) {
+        const raw = String(slotVal || "").trim();
+        return raw ? this.resolveImagePath(raw) : "";
+      }
+      if (hasMeta && slotIdx === 1 && promoState.meta.desktopImage !== undefined) {
+        const raw = String(promoState.meta.desktopImage || "").trim();
+        return raw ? this.resolveImagePath(raw) : "";
+      }
+      if (hasMeta && slotIdx === 2 && promoState.meta.mobileImage !== undefined) {
+        const raw = String(promoState.meta.mobileImage || "").trim();
+        return raw ? this.resolveImagePath(raw) : "";
+      }
+      return this.resolveImagePath(defaults[idx]);
+    });
+
+    // Prioritize Slot 1 first on Desktop, Slot 2 first on Mobile
+    const ordered = isDesktop
+      ? [resolved[0], resolved[2], resolved[3], resolved[1]]
+      : [resolved[1], resolved[2], resolved[3], resolved[0]];
+    const activeImages = ordered.filter(Boolean);
+
+    if (!enabled || activeImages.length === 0) {
+      section.style.display = "none";
+      return;
+    }
+
+    section.style.display = "block";
+    slidesWrap.innerHTML = activeImages.map((src, idx) => `
+      <div class="promo-slide${idx === 0 ? " is-active" : ""}">
+        <img src="${src}" alt="VARUN AQUA TECH New Year 2027 Promotional Banner ${idx + 1}" class="promo-slide-img" loading="${idx === 0 ? "eager" : "lazy"}" decoding="async">
+      </div>
+    `).join("");
+
+    const slides = slidesWrap.querySelectorAll(".promo-slide");
+    const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!prefersReduced && slides.length > 1) {
+      let current = 0;
+      this.promoTimer = setInterval(() => {
+        slides[current].classList.remove("is-active");
+        current = (current + 1) % slides.length;
+        slides[current].classList.add("is-active");
+      }, 5200);
+    }
+  }
+
   async loadMachines() {
     let loaded = [];
+    const promoState = { meta: null, slots: {} };
 
     // Retrieve ONLY active products managed via Admin Panel in Cloud Firestore ("products" collection)
     if (window.db) {
@@ -271,6 +341,18 @@ class MachineManager {
           const firestoreProducts = [];
           snapshot.forEach(doc => {
             const d = doc.data();
+            if (doc.id === "__promo_banner_2027__") {
+              promoState.meta = d;
+              return;
+            }
+            const slotMatch = doc.id.match(/^__promo_banner_2027_slot_([1-4])__$/);
+            if (slotMatch || d.isPromoBanner === true) {
+              const slotNum = slotMatch ? Number(slotMatch[1]) : Number(d.slotIndex);
+              if (slotNum >= 1 && slotNum <= 4) {
+                promoState.slots[slotNum] = d.image != null ? String(d.image) : "";
+              }
+              return;
+            }
             // Requirement: Public landing & catalogue pages display only active Admin Panel products
             if (d.active !== false) {
               const salePrice = Number(d.salePrice != null ? d.salePrice : (d.price != null ? d.price : 11999));
@@ -313,6 +395,7 @@ class MachineManager {
       }
     }
 
+    this.applyPromoBanner(promoState);
     this.machines = loaded;
     try {
       localStorage.removeItem("varun_custom_machines");
@@ -575,6 +658,165 @@ class MachineManager {
     window.open(url, "_blank");
   }
 
+  shareMachine(machineId) {
+    const m = this.getById(machineId);
+    if (!m) return;
+    const price = m.price || 11999;
+    const shareTitle = `${m.name} — VARUN AQUA TECH`;
+    const shareText = `${m.name} (${m.category} RO • ${m.capacity || "15 LPH"}) — Offer Price: ₹${price.toLocaleString("en-IN")} at VARUN AQUA TECH, Dharmapuri. Call/WhatsApp: +91 88380 55968`;
+    const shareUrl = window.location.href.split("#")[0] + "#custom-machines";
+
+    if (navigator.share) {
+      navigator.share({ title: shareTitle, text: shareText, url: shareUrl }).catch(() => {});
+      return;
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(`${shareText} ${shareUrl}`).then(() => {
+        this.showToast("Product details copied — ready to share!");
+      }).catch(() => {
+        window.open(`https://wa.me/?text=${encodeURIComponent(shareText + " " + shareUrl)}`, "_blank", "noopener");
+      });
+    } else {
+      window.open(`https://wa.me/?text=${encodeURIComponent(shareText + " " + shareUrl)}`, "_blank", "noopener");
+    }
+  }
+
+  renderMachineCard(m, isClone = false) {
+    const imgSrc = this.resolveImagePath(m.image);
+    const price = m.price || 11999;
+    const mrp = m.mrp || Math.round(price * 1.35);
+    const savings = mrp - price;
+    const discountPercent = Math.max(10, Math.round((savings / mrp) * 100));
+    const badgeText = m.badge || `${discountPercent}% OFF`;
+    const tabAttr = isClone ? ' tabindex="-1"' : "";
+
+    return `
+      <article class="custom-machine-card lane-card" data-id="${m.id}">
+        <div class="machine-card-image-wrap" onclick="if(!this.closest('.dual-lane-viewport')?.dataset.justDragged) machineManager.openDetailSheet('${m.id}')">
+          <span class="machine-card-badge">${badgeText}</span>
+          <button type="button" class="machine-card-share-btn"${tabAttr} aria-label="Share ${m.name}" title="Share" onclick="event.stopPropagation(); machineManager.shareMachine('${m.id}')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+          </button>
+          <img src="${imgSrc}" alt="${m.name} - VARUN AQUA TECH" loading="lazy" onerror="this.src='${this.resolveImagePath('assets/bele-water-purifier.jpg')}';">
+        </div>
+
+        <div class="machine-card-body">
+          <div class="machine-card-meta">
+            <span class="machine-card-cat">${m.category} RO</span>
+            <span class="machine-card-rating">★ ${m.rating || '4.9'}</span>
+          </div>
+
+          <h3 class="machine-card-title" onclick="if(!this.closest('.dual-lane-viewport')?.dataset.justDragged) machineManager.openDetailSheet('${m.id}')">${m.name}</h3>
+
+          <div class="machine-card-specs-simple">
+            ${m.capacity ? `<div class="machine-spec-line"><span class="machine-spec-dot">&bull;</span><span>${m.capacity}</span></div>` : ""}
+          </div>
+
+          <div class="machine-card-price-row">
+            <span class="machine-card-price">₹${price.toLocaleString('en-IN')}</span>
+            <span class="machine-card-mrp"><del>₹${mrp.toLocaleString('en-IN')}</del></span>
+          </div>
+
+          <div class="machine-card-actions">
+            <button type="button" class="btn btn-secondary"${tabAttr} onclick="event.stopPropagation(); machineManager.openDetailSheet('${m.id}')">View Details</button>
+            <button type="button" class="btn btn-primary"${tabAttr} onclick="event.stopPropagation(); machineManager.addToCart('${m.id}'); var b=this; b.innerText='✓ Added'; setTimeout(function(){ b.innerText='Add to Cart'; }, 1200);">Add to Cart</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  buildLaneBaseList(items, minCards = 8) {
+    if (!items || !items.length) return [];
+    const out = [];
+    while (out.length < minCards) {
+      items.forEach(item => {
+        if (out.length < Math.max(minCards, items.length)) out.push(item);
+      });
+      if (items.length >= minCards) break;
+    }
+    return out;
+  }
+
+  bindDualLaneInteractions(container) {
+    const viewports = container.querySelectorAll(".dual-lane-viewport");
+    viewports.forEach(vp => {
+      const firstGroup = vp.querySelector(".dual-lane-group");
+      let resumeTimer = null;
+      let isPointerDown = false;
+      let startX = 0;
+      let startScroll = 0;
+
+      const centerScroll = () => {
+        if (firstGroup && firstGroup.offsetWidth > 0) {
+          vp.scrollLeft = firstGroup.offsetWidth;
+        }
+      };
+      requestAnimationFrame(centerScroll);
+
+      const pause = () => {
+        clearTimeout(resumeTimer);
+        vp.classList.add("is-paused");
+      };
+
+      const scheduleResume = (delay = 1100) => {
+        clearTimeout(resumeTimer);
+        resumeTimer = setTimeout(() => {
+          if (!isPointerDown) vp.classList.remove("is-paused");
+        }, delay);
+      };
+
+      // Infinite seamless manual scroll wrap around Group 1..3
+      vp.addEventListener("scroll", () => {
+        const w = firstGroup ? firstGroup.offsetWidth : 0;
+        if (!w) return;
+        if (vp.scrollLeft <= 12) {
+          vp.scrollLeft += w;
+        } else if (vp.scrollLeft >= w * 2 - 12) {
+          vp.scrollLeft -= w;
+        }
+      }, { passive: true });
+
+      // Touch & hover interactions
+      vp.addEventListener("mouseenter", pause, { passive: true });
+      vp.addEventListener("mouseleave", () => scheduleResume(180), { passive: true });
+      vp.addEventListener("touchstart", pause, { passive: true });
+      vp.addEventListener("touchend", () => scheduleResume(1200), { passive: true });
+      vp.addEventListener("touchcancel", () => scheduleResume(800), { passive: true });
+
+      // Manual mouse drag support on desktop
+      vp.addEventListener("pointerdown", (e) => {
+        if (e.pointerType !== "mouse" || e.button !== 0) return;
+        if (e.target.closest("button, a")) return;
+        isPointerDown = true;
+        startX = e.clientX;
+        startScroll = vp.scrollLeft;
+        vp.classList.add("is-dragging");
+        pause();
+      });
+
+      const onMove = (e) => {
+        if (!isPointerDown) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 5) vp.dataset.justDragged = "1";
+        vp.scrollLeft = startScroll - dx;
+      };
+
+      const onEnd = () => {
+        if (!isPointerDown) return;
+        isPointerDown = false;
+        vp.classList.remove("is-dragging");
+        setTimeout(() => { delete vp.dataset.justDragged; }, 90);
+        scheduleResume(900);
+      };
+
+      window.addEventListener("pointermove", onMove, { passive: true });
+      window.addEventListener("pointerup", onEnd, { passive: true });
+      window.addEventListener("pointercancel", onEnd, { passive: true });
+    });
+  }
+
   renderCatalog() {
     const container = document.getElementById("custom-machines-grid");
     if (!container) return;
@@ -590,7 +832,7 @@ class MachineManager {
         badgeEl.innerHTML = `💧 Pure Drinking Water &bull; Custom Built Models`;
       }
       container.innerHTML = `
-        <div class="crud-empty-card" style="width: 100%; flex: 1 0 100%; text-align: center; padding: 3.5rem 1.5rem; border-radius: var(--radius-xl); grid-column: 1 / -1; box-shadow: var(--shadow-md);">
+        <div class="crud-empty-card" style="width: 100%; text-align: center; padding: 3.5rem 1.5rem; border-radius: var(--radius-xl); box-shadow: var(--shadow-md);">
           <div style="font-size: 2.8rem; margin-bottom: 0.75rem;">⚙️</div>
           <h3 style="color: var(--color-white); margin-bottom: 0.5rem; font-size: 1.4rem;">Custom RO Machines Ready</h3>
           <p style="color: var(--color-text-muted); max-width: 600px; margin: 0 auto 1.5rem auto; font-size: 0.95rem; line-height: 1.6;">
@@ -609,7 +851,7 @@ class MachineManager {
 
     if (filtered.length === 0) {
       container.innerHTML = `
-        <div class="crud-empty-state" style="width: 100%; flex: 1 0 100%; grid-column: 1 / -1; text-align: center; padding: 2.5rem; border-radius: var(--radius-lg);">
+        <div class="crud-empty-state" style="width: 100%; text-align: center; padding: 2.5rem; border-radius: var(--radius-lg);">
           <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🔍</div>
           <h3 style="color: var(--color-white);">No Matching Machines Found</h3>
           <p style="color: var(--color-text-muted); font-size: 0.95rem;">No machines matched "${this.searchQuery}" in category "${this.currentFilter}".</p>
@@ -619,46 +861,44 @@ class MachineManager {
       return;
     }
 
-    container.innerHTML = filtered.map((m, idx) => {
-      const imgSrc = this.resolveImagePath(m.image);
-      const price = m.price || 11999;
-      const mrp = m.mrp || Math.round(price * 1.35);
-      const savings = mrp - price;
-      const discountPercent = Math.max(10, Math.round((savings / mrp) * 100));
-      const badgeText = m.badge || `${discountPercent}% OFF`;
+    // Build TWO independent opposite-direction horizontal lanes
+    const lane1Source = filtered.length >= 4
+      ? filtered.filter((_, i) => i % 2 === 0)
+      : filtered;
+    const lane2Source = filtered.length >= 4
+      ? filtered.filter((_, i) => i % 2 === 1)
+      : (filtered.length > 1 ? [...filtered.slice(1), filtered[0]] : filtered);
 
-      return `
-        <article class="custom-machine-card" style="--stagger-idx: ${idx};" data-id="${m.id}">
-          <div class="machine-card-image-wrap" onclick="if(!this.closest('.carousel-track')?.dataset.justDragged) machineManager.openDetailSheet('${m.id}')">
-            <span class="machine-card-badge">${badgeText}</span>
-            <img src="${imgSrc}" alt="${m.name} - VARUN AQUA TECH" loading="lazy" onerror="this.src='${this.resolveImagePath('assets/bele-water-purifier.jpg')}';">
+    const lane1Base = this.buildLaneBaseList(lane1Source, 8);
+    const lane2Base = this.buildLaneBaseList(lane2Source, 8);
+
+    const lane1Group = lane1Base.map((m, idx) => this.renderMachineCard(m, idx >= lane1Source.length)).join("");
+    const lane2Group = lane2Base.map((m, idx) => this.renderMachineCard(m, idx >= lane2Source.length)).join("");
+
+    const lane1Duration = Math.max(16, lane1Base.length * 2.4).toFixed(1);
+    const lane2Duration = Math.max(18, lane2Base.length * 2.6).toFixed(1);
+
+    container.innerHTML = `
+      <div class="dual-lanes-catalogue">
+        <div class="dual-lane-viewport" data-lane="ltr" aria-label="Product lane moving left to right">
+          <div class="dual-lane-track lane-ltr" style="--lane-duration: ${lane1Duration}s;">
+            <div class="dual-lane-group">${lane1Group}</div>
+            <div class="dual-lane-group" aria-hidden="true">${lane1Group}</div>
+            <div class="dual-lane-group" aria-hidden="true">${lane1Group}</div>
           </div>
+        </div>
 
-          <div class="machine-card-body">
-            <div class="machine-card-meta">
-              <span class="machine-card-cat">${m.category} RO</span>
-              <span class="machine-card-rating">★ ${m.rating || '4.9'}</span>
-            </div>
-
-            <h3 class="machine-card-title" onclick="if(!this.closest('.carousel-track')?.dataset.justDragged) machineManager.openDetailSheet('${m.id}')">${m.name}</h3>
-
-            <div class="machine-card-specs-simple">
-              ${m.capacity ? `<div class="machine-spec-line"><span class="machine-spec-dot">&bull;</span><span>${m.capacity}</span></div>` : ""}
-            </div>
-
-            <div class="machine-card-price-row">
-              <span class="machine-card-price">₹${price.toLocaleString('en-IN')}</span>
-              <span class="machine-card-mrp"><del>₹${mrp.toLocaleString('en-IN')}</del></span>
-            </div>
-
-            <div class="machine-card-actions">
-              <button type="button" class="btn btn-secondary" onclick="event.stopPropagation(); machineManager.openDetailSheet('${m.id}')">View Details</button>
-              <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); machineManager.addToCart('${m.id}'); var b=this; b.innerText='✓ Added'; setTimeout(function(){ b.innerText='Add to Cart'; }, 1200);">Add to Cart</button>
-            </div>
+        <div class="dual-lane-viewport" data-lane="rtl" aria-label="Product lane moving right to left">
+          <div class="dual-lane-track lane-rtl" style="--lane-duration: ${lane2Duration}s;">
+            <div class="dual-lane-group">${lane2Group}</div>
+            <div class="dual-lane-group" aria-hidden="true">${lane2Group}</div>
+            <div class="dual-lane-group" aria-hidden="true">${lane2Group}</div>
           </div>
-        </article>
-      `;
-    }).join("");
+        </div>
+      </div>
+    `;
+
+    this.bindDualLaneInteractions(container);
 
     if (typeof window.initInteractiveTiltCards === "function") {
       window.initInteractiveTiltCards();

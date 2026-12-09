@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@400;500;600;700&family=Outfit:wght@300;400&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261208_nocrop">
+  <link rel="stylesheet" href="css/style.css?v=20261209_promo4">
 
   <script type="application/ld+json">
   {
@@ -247,6 +247,45 @@
       </div>
     </section>
 
+    <!-- NEW YEAR 2027 CINEMATIC 4-IMAGE PROMOTIONAL BANNER (IMAGE-ONLY, ADMIN FIRESTORE SYNCED) -->
+    <section class="promo-banner-section" id="promo-banner-section" aria-label="New Year 2027 Promotional Showcase">
+      <div class="container">
+        <div class="promo-banner-frame" id="promo-banner-frame">
+          <div class="promo-slides" id="promo-slides">
+            <div class="promo-slide is-active">
+              <picture>
+                <source media="(min-width: 901px)" srcset="assets/newyear-2027-desktop.jpg">
+                <img src="assets/newyear-2027-mobile.jpg" alt="VARUN AQUA TECH New Year 2027 Promotion" class="promo-slide-img" loading="eager" decoding="async">
+              </picture>
+            </div>
+            <div class="promo-slide">
+              <img src="assets/newyear-2027-slide3.jpg" alt="VARUN AQUA TECH Pure Water 2027" class="promo-slide-img" loading="lazy" decoding="async">
+            </div>
+            <div class="promo-slide">
+              <img src="assets/newyear-2027-slide4.jpg" alt="VARUN AQUA TECH Happy New Year 2027" class="promo-slide-img" loading="lazy" decoding="async">
+            </div>
+            <div class="promo-slide">
+              <picture>
+                <source media="(min-width: 901px)" srcset="assets/newyear-2027-mobile.jpg">
+                <img src="assets/newyear-2027-desktop.jpg" alt="VARUN AQUA TECH New Year Offer" class="promo-slide-img" loading="lazy" decoding="async">
+              </picture>
+            </div>
+          </div>
+          <div class="promo-particles" aria-hidden="true">
+            <span class="promo-spark"></span>
+            <span class="promo-spark"></span>
+            <span class="promo-spark"></span>
+            <span class="promo-spark"></span>
+            <span class="promo-spark"></span>
+            <span class="promo-spark"></span>
+            <span class="promo-spark"></span>
+            <span class="promo-spark"></span>
+          </div>
+          <div class="promo-light-sweep" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- 2. ONE-SWIPE MACHINE CATALOGUE (2-COL MOBILE GRID / ADMIN FIRESTORE SYNCED) -->
     <section class="section machines-catalogue-section" id="custom-machines">
       <div class="container">
@@ -279,7 +318,7 @@
           </div>
         </div>
 
-        <!-- Clean Responsive Product Grid (2-Column Mobile, Multi-Column Desktop) -->
+        <!-- Dual Horizontal Auto-Scrolling Product Lanes (LTR + RTL) -->
         <div class="machines-grid-wrap">
           <div id="custom-machines-grid" class="custom-machines-grid">
             <!-- Rendered dynamically from Admin Panel Firestore -->
@@ -448,44 +487,7 @@
       </div>
     </section>
 
-    <!-- 4. ABOUT US SECTION -->
-    <section class="section" id="about-split">
-      <div class="container">
-        <div class="split-section">
-          <div class="split-visual">
-            <img src="assets/ro-service-technician-filters.jpg" alt="Certified RO Technician Service &amp; Filter Replacements by VARUN AQUA TECH in Dharmapuri" width="600" height="420" loading="lazy" style="object-fit: cover;">
-            <div style="display: flex; gap: 0.6rem; margin-top: 0.75rem; flex-wrap: wrap;">
-              <span class="badge badge-aqua" style="margin-bottom: 0;">&#10003; 15+ Years Hands-on Experience</span>
-              <span class="badge badge-navy" style="margin-bottom: 0;">Founder: Selvam .V</span>
-            </div>
-          </div>
-
-          <div class="split-content">
-            <span class="badge badge-aqua">About Us</span>
-            <h2>Local Water Purification Expertise in Dharmapuri</h2>
-            <p>
-              VARUN AQUA TECH is a trusted RO water purifier sales and service center on Harur Main Road, Bosinaickenhalli, near Dharmapuri. Led by founder <strong>Selvam .V</strong>, we engineer custom purifiers and provide reliable doorstep support tailored for local borewell and municipal water conditions.
-            </p>
-
-            <div class="split-features">
-              <div class="feature-pill"><span class="icon">&#11088;</span> 15+ Years Experience</div>
-              <div class="feature-pill"><span class="icon">&#129309;</span> 5,000+ Services Completed</div>
-              <div class="feature-pill"><span class="icon">&#127968;</span> Domestic &amp; Commercial RO</div>
-              <div class="feature-pill"><span class="icon">&#128682;</span> Fast Doorstep Support</div>
-              <div class="feature-pill"><span class="icon">&#128300;</span> Genuine Filters &amp; Membranes</div>
-              <div class="feature-pill"><span class="icon">&#128205;</span> All 7 Dharmapuri Taluks</div>
-            </div>
-
-            <div class="btn-group">
-              <a href="about/" class="btn btn-secondary">Read More About Us</a>
-              <a href="#quick-problem-assist" class="btn btn-primary">Quick Problem Assist</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. QUICK PROBLEM ASSIST (PRIVACY-FIRST PHOTO + WHATSAPP REQUEST) -->
+    <!-- 4. QUICK PROBLEM ASSIST (PRIVACY-FIRST PHOTO + WHATSAPP REQUEST) -->
     <section class="section" id="quick-problem-assist">
       <div class="container">
         <div class="section-header">
@@ -686,6 +688,43 @@
       </div>
     </section>
 
+    <!-- 6. ABOUT US SECTION (CLOSING SECTION ABOVE FOOTER) -->
+    <section class="section" id="about-split">
+      <div class="container">
+        <div class="split-section">
+          <div class="split-visual">
+            <img src="assets/ro-service-technician-filters.jpg" alt="Certified RO Technician Service &amp; Filter Replacements by VARUN AQUA TECH in Dharmapuri" width="600" height="420" loading="lazy" style="object-fit: cover;">
+            <div style="display: flex; gap: 0.6rem; margin-top: 0.75rem; flex-wrap: wrap;">
+              <span class="badge badge-aqua" style="margin-bottom: 0;">&#10003; 15+ Years Hands-on Experience</span>
+              <span class="badge badge-navy" style="margin-bottom: 0;">Founder: Selvam .V</span>
+            </div>
+          </div>
+
+          <div class="split-content">
+            <span class="badge badge-aqua">About Us</span>
+            <h2>Local Water Purification Expertise in Dharmapuri</h2>
+            <p>
+              VARUN AQUA TECH is a trusted RO water purifier sales and service center on Harur Main Road, Bosinaickenhalli, near Dharmapuri. Led by founder <strong>Selvam .V</strong>, we engineer custom purifiers and provide reliable doorstep support tailored for local borewell and municipal water conditions.
+            </p>
+
+            <div class="split-features">
+              <div class="feature-pill"><span class="icon">&#11088;</span> 15+ Years Experience</div>
+              <div class="feature-pill"><span class="icon">&#129309;</span> 5,000+ Services Completed</div>
+              <div class="feature-pill"><span class="icon">&#127968;</span> Domestic &amp; Commercial RO</div>
+              <div class="feature-pill"><span class="icon">&#128682;</span> Fast Doorstep Support</div>
+              <div class="feature-pill"><span class="icon">&#128300;</span> Genuine Filters &amp; Membranes</div>
+              <div class="feature-pill"><span class="icon">&#128205;</span> All 7 Dharmapuri Taluks</div>
+            </div>
+
+            <div class="btn-group">
+              <a href="about/" class="btn btn-secondary">Read More About Us</a>
+              <a href="#quick-problem-assist" class="btn btn-primary">Quick Problem Assist</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Shopping Cart Drawer -->
     <div id="cart-drawer-overlay" class="cart-drawer-overlay" role="dialog" aria-modal="true" aria-labelledby="cart-title">
       <div class="cart-drawer">
@@ -849,7 +888,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="js/firebase-config.js"></script>
-  <script src="js/main.js?v=20261208_theme_switch"></script>
-  <script src="js/machines-crud.js?v=20261208_theme_switch"></script>
+  <script src="js/main.js?v=20261209_promo4"></script>
+  <script src="js/machines-crud.js?v=20261209_promo4"></script>
 </body>
 </html>

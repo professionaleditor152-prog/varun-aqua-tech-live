@@ -154,121 +154,111 @@
     }
   }
 
-  // 4. Horizontal Carousels (Machines + Services): Arrows, Mouse Drag, Touch Swipe & Gentle Auto-Advance
-  const setupCarousel = (trackId, prevBtnId, nextBtnId) => {
-    const track = document.getElementById(trackId);
-    if (!track || track.dataset.carouselBound) return;
-    track.dataset.carouselBound = "1";
+  // 4. Horizontal Marquee & Carousels (Continuous Smooth Auto-Scroll + Arrows, Mouse Drag & Touch Swipe)
+  const setupServicesMarquee = () => {
+    const host = document.getElementById("services-carousel");
+    if (!host || host.dataset.marqueeBound) return;
+    const originalCards = Array.from(host.querySelectorAll(".service-card"));
+    if (!originalCards.length) return;
+    host.dataset.marqueeBound = "1";
 
-    const prevBtn = document.getElementById(prevBtnId);
-    const nextBtn = document.getElementById(nextBtnId);
-    let autoTimer = null;
+    const cardsHtml = originalCards.map((c) => c.outerHTML).join("");
+    const duration = Math.max(18, originalCards.length * 3.1).toFixed(1);
+
+    host.classList.remove("carousel-track", "services-grid", "services-carousel-track");
+    host.classList.add("dual-lane-viewport", "services-marquee-viewport");
+    host.innerHTML = `
+      <div class="dual-lane-track lane-rtl services-marquee-track" style="--lane-duration: ${duration}s;">
+        <div class="dual-lane-group">${cardsHtml}</div>
+        <div class="dual-lane-group" aria-hidden="true">${cardsHtml}</div>
+        <div class="dual-lane-group" aria-hidden="true">${cardsHtml}</div>
+      </div>
+    `;
+
+    // Prevent tab focus & duplicate interaction confusion on cloned service links
+    host.querySelectorAll('.dual-lane-group[aria-hidden="true"] a').forEach((a) => {
+      a.setAttribute("tabindex", "-1");
+    });
+
+    const firstGroup = host.querySelector(".dual-lane-group");
+    const prevBtn = document.getElementById("services-prev");
+    const nextBtn = document.getElementById("services-next");
     let resumeTimer = null;
-    let isPaused = false;
-
-    const getScrollStep = () => {
-      const firstCard = track.firstElementChild;
-      if (!firstCard) return 320;
-      const gap = parseFloat(getComputedStyle(track).gap) || 20;
-      return firstCard.getBoundingClientRect().width + gap;
-    };
-
-    const pauseAuto = () => {
-      isPaused = true;
-      if (resumeTimer) clearTimeout(resumeTimer);
-      resumeTimer = setTimeout(() => {
-        isPaused = false;
-      }, 7000);
-    };
-
-    const scrollNext = () => {
-      const step = getScrollStep();
-      const maxScroll = track.scrollWidth - track.clientWidth;
-      if (maxScroll <= 10) return;
-      if (track.scrollLeft >= maxScroll - 12) {
-        track.scrollTo({ left: 0, behavior: "smooth" });
-      } else {
-        track.scrollBy({ left: step, behavior: "smooth" });
-      }
-    };
-
-    const scrollPrev = () => {
-      const step = getScrollStep();
-      const maxScroll = track.scrollWidth - track.clientWidth;
-      if (maxScroll <= 10) return;
-      if (track.scrollLeft <= 12) {
-        track.scrollTo({ left: maxScroll, behavior: "smooth" });
-      } else {
-        track.scrollBy({ left: -step, behavior: "smooth" });
-      }
-    };
-
-    if (prevBtn) {
-      prevBtn.addEventListener("click", () => {
-        pauseAuto();
-        scrollPrev();
-      });
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener("click", () => {
-        pauseAuto();
-        scrollNext();
-      });
-    }
-
-    // Mouse Drag Support on Desktop
     let isPointerDown = false;
     let startX = 0;
-    let startScrollLeft = 0;
+    let startScroll = 0;
 
-    track.addEventListener("pointerdown", (e) => {
+    requestAnimationFrame(() => {
+      if (firstGroup && firstGroup.offsetWidth > 0) {
+        host.scrollLeft = firstGroup.offsetWidth;
+      }
+    });
+
+    const pause = () => {
+      clearTimeout(resumeTimer);
+      host.classList.add("is-paused");
+    };
+
+    const scheduleResume = (delay = 1100) => {
+      clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(() => {
+        if (!isPointerDown) host.classList.remove("is-paused");
+      }, delay);
+    };
+
+    host.addEventListener("scroll", () => {
+      const w = firstGroup ? firstGroup.offsetWidth : 0;
+      if (!w) return;
+      if (host.scrollLeft <= 12) {
+        host.scrollLeft += w;
+      } else if (host.scrollLeft >= w * 2 - 12) {
+        host.scrollLeft -= w;
+      }
+    }, { passive: true });
+
+    host.addEventListener("mouseenter", pause, { passive: true });
+    host.addEventListener("mouseleave", () => scheduleResume(200), { passive: true });
+    host.addEventListener("touchstart", pause, { passive: true });
+    host.addEventListener("touchend", () => scheduleResume(1200), { passive: true });
+    host.addEventListener("touchcancel", () => scheduleResume(800), { passive: true });
+
+    host.addEventListener("pointerdown", (e) => {
       if (e.pointerType !== "mouse" || e.button !== 0) return;
-      if (e.target.closest("button, a, input, select")) return;
+      if (e.target.closest("button, a")) return;
       isPointerDown = true;
       startX = e.clientX;
-      startScrollLeft = track.scrollLeft;
-      track.classList.add("is-dragging");
-      pauseAuto();
+      startScroll = host.scrollLeft;
+      host.classList.add("is-dragging");
+      pause();
     });
 
     window.addEventListener("pointermove", (e) => {
       if (!isPointerDown) return;
       const dx = e.clientX - startX;
-      if (Math.abs(dx) > 6) {
-        track.dataset.justDragged = "1";
-      }
-      track.scrollLeft = startScrollLeft - dx;
-    });
+      host.scrollLeft = startScroll - dx;
+    }, { passive: true });
 
     const endDrag = () => {
       if (!isPointerDown) return;
       isPointerDown = false;
-      track.classList.remove("is-dragging");
-      setTimeout(() => {
-        delete track.dataset.justDragged;
-      }, 80);
+      host.classList.remove("is-dragging");
+      scheduleResume(900);
     };
+    window.addEventListener("pointerup", endDrag, { passive: true });
+    window.addEventListener("pointercancel", endDrag, { passive: true });
 
-    window.addEventListener("pointerup", endDrag);
-    window.addEventListener("pointercancel", endDrag);
-
-    // Pause automatic movement on hover, touch, focus, or manual scroll
-    ["mouseenter", "touchstart", "focusin"].forEach((evt) => {
-      track.addEventListener(evt, pauseAuto, { passive: true });
-    });
-
-    if (!prefersReducedMotion) {
-      autoTimer = setInterval(() => {
-        if (!isPaused && document.visibilityState === "visible") {
-          scrollNext();
-        }
-      }, 5200);
-    }
+    const nudge = (dir) => {
+      pause();
+      const step = (originalCards[0]?.getBoundingClientRect().width || 260) + 16;
+      host.scrollBy({ left: dir * step, behavior: "smooth" });
+      scheduleResume(1400);
+    };
+    if (prevBtn) prevBtn.addEventListener("click", () => nudge(-1));
+    if (nextBtn) nextBtn.addEventListener("click", () => nudge(1));
   };
 
   window.refreshCarousels = () => {
-    setupCarousel("custom-machines-grid", "machines-prev", "machines-next");
-    setupCarousel("services-carousel", "services-prev", "services-next");
+    setupServicesMarquee();
   };
   window.refreshCarousels();
 

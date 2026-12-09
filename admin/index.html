@@ -878,6 +878,88 @@
           </table>
         </div>
       </div>
+
+      <!-- Promotional Banner Management (4 Customizable Images persisted to Cloud Firestore) -->
+      <div class="products-table-card" id="promo-banner-admin-card" style="margin-top: 1.75rem; padding: 1.35rem 1.5rem;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.15rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--admin-border);">
+          <div>
+            <h3 style="margin: 0; font-size: 1.1rem; color: var(--admin-navy);">Promotional Image Banner (4 Images)</h3>
+            <p style="margin: 0.2rem 0 0; font-size: 0.84rem; color: var(--admin-muted);">Customize up to 4 promotional banner images published directly to Cloud Firestore above the machine catalogue.</p>
+          </div>
+          <label class="switch-label-wrap" style="margin: 0;">
+            <input type="checkbox" id="promo-enabled-check" checked>
+            <div>
+              <strong style="color: var(--admin-navy); font-size: 0.9rem;">Enable Banner</strong>
+            </div>
+          </label>
+        </div>
+
+        <div class="form-grid-2" style="gap: 1.15rem; margin-bottom: 1.25rem;">
+          <!-- Image 1 -->
+          <div style="background: #F8FAFC; border: 1px solid var(--admin-border); border-radius: 10px; padding: 0.95rem;">
+            <div style="font-weight: 700; font-size: 0.88rem; color: var(--admin-navy); margin-bottom: 0.5rem;">Banner Image 1 (Desktop Primary)</div>
+            <div style="background: #030609; border-radius: 8px; height: 88px; overflow: hidden; display: flex; align-items: center; justify-content: center; margin-bottom: 0.65rem; border: 1px solid #CBD5E1;">
+              <img id="promo-slot-preview-1" src="../assets/newyear-2027-desktop.jpg" alt="Banner Image 1 Preview" style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <label class="btn-admin-secondary" style="margin: 0; cursor: pointer; font-size: 0.8rem; padding: 0.45rem 0.8rem;">
+                Upload / Replace Image
+                <input type="file" id="promo-slot-file-1" accept="image/*" style="display: none;">
+              </label>
+              <button type="button" id="btn-remove-promo-1" class="btn-admin-secondary" style="font-size: 0.8rem; padding: 0.45rem 0.8rem; color: #DC2626; border-color: #FECACA; background: #FEF2F2;">Remove</button>
+            </div>
+          </div>
+
+          <!-- Image 2 -->
+          <div style="background: #F8FAFC; border: 1px solid var(--admin-border); border-radius: 10px; padding: 0.95rem;">
+            <div style="font-weight: 700; font-size: 0.88rem; color: var(--admin-navy); margin-bottom: 0.5rem;">Banner Image 2 (Mobile Primary)</div>
+            <div style="background: #030609; border-radius: 8px; height: 88px; overflow: hidden; display: flex; align-items: center; justify-content: center; margin-bottom: 0.65rem; border: 1px solid #CBD5E1;">
+              <img id="promo-slot-preview-2" src="../assets/newyear-2027-mobile.jpg" alt="Banner Image 2 Preview" style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <label class="btn-admin-secondary" style="margin: 0; cursor: pointer; font-size: 0.8rem; padding: 0.45rem 0.8rem;">
+                Upload / Replace Image
+                <input type="file" id="promo-slot-file-2" accept="image/*" style="display: none;">
+              </label>
+              <button type="button" id="btn-remove-promo-2" class="btn-admin-secondary" style="font-size: 0.8rem; padding: 0.45rem 0.8rem; color: #DC2626; border-color: #FECACA; background: #FEF2F2;">Remove</button>
+            </div>
+          </div>
+
+          <!-- Image 3 -->
+          <div style="background: #F8FAFC; border: 1px solid var(--admin-border); border-radius: 10px; padding: 0.95rem;">
+            <div style="font-weight: 700; font-size: 0.88rem; color: var(--admin-navy); margin-bottom: 0.5rem;">Banner Image 3</div>
+            <div style="background: #030609; border-radius: 8px; height: 88px; overflow: hidden; display: flex; align-items: center; justify-content: center; margin-bottom: 0.65rem; border: 1px solid #CBD5E1;">
+              <img id="promo-slot-preview-3" src="../assets/newyear-2027-slide3.jpg" alt="Banner Image 3 Preview" style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <label class="btn-admin-secondary" style="margin: 0; cursor: pointer; font-size: 0.8rem; padding: 0.45rem 0.8rem;">
+                Upload / Replace Image
+                <input type="file" id="promo-slot-file-3" accept="image/*" style="display: none;">
+              </label>
+              <button type="button" id="btn-remove-promo-3" class="btn-admin-secondary" style="font-size: 0.8rem; padding: 0.45rem 0.8rem; color: #DC2626; border-color: #FECACA; background: #FEF2F2;">Remove</button>
+            </div>
+          </div>
+
+          <!-- Image 4 -->
+          <div style="background: #F8FAFC; border: 1px solid var(--admin-border); border-radius: 10px; padding: 0.95rem;">
+            <div style="font-weight: 700; font-size: 0.88rem; color: var(--admin-navy); margin-bottom: 0.5rem;">Banner Image 4</div>
+            <div style="background: #030609; border-radius: 8px; height: 88px; overflow: hidden; display: flex; align-items: center; justify-content: center; margin-bottom: 0.65rem; border: 1px solid #CBD5E1;">
+              <img id="promo-slot-preview-4" src="../assets/newyear-2027-slide4.jpg" alt="Banner Image 4 Preview" style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <label class="btn-admin-secondary" style="margin: 0; cursor: pointer; font-size: 0.8rem; padding: 0.45rem 0.8rem;">
+                Upload / Replace Image
+                <input type="file" id="promo-slot-file-4" accept="image/*" style="display: none;">
+              </label>
+              <button type="button" id="btn-remove-promo-4" class="btn-admin-secondary" style="font-size: 0.8rem; padding: 0.45rem 0.8rem; color: #DC2626; border-color: #FECACA; background: #FEF2F2;">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end;">
+          <button type="button" id="btn-save-promo-banner" class="btn-admin-action">Save and Publish</button>
+        </div>
+      </div>
     </div>
   </main>
 
@@ -1012,7 +1094,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="../js/firebase-config.js"></script>
-  <script src="../js/machines-crud.js?v=20261208_admin_only"></script>
-  <script src="../js/admin.js?v=20261208_admin_only"></script>
+  <script src="../js/machines-crud.js?v=20261209_promo4"></script>
+  <script src="../js/admin.js?v=20261209_promo4"></script>
 </body>
 </html>
