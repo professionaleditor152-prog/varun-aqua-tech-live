@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@400;500;600;700&family=Outfit:wght@300;400&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261209_qpa_fix2">
+  <link rel="stylesheet" href="css/style.css?v=20261209_qpa_top1click">
 
   <script type="application/ld+json">
   {
@@ -499,6 +499,39 @@
         <div class="qpa-glass-card">
           <form id="quickAssistForm" novalidate>
             <div class="qpa-form-grid">
+              <div class="form-group qpa-full-width" style="margin-bottom: 0.4rem;">
+                <label class="form-label">Add a Photo (Optional)</label>
+                <div class="qpa-upload-zone" id="qpa-upload-zone">
+                  <input type="file" id="qpa-camera" class="qpa-sr-file-input" accept="image/*" capture="environment" aria-label="Take photo with rear camera">
+                  <input type="file" id="qpa-photo" class="qpa-sr-file-input" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" aria-label="Choose gallery photo of your water purifier problem">
+                  <div class="qpa-upload-title">&#128247; Take a Photo or Choose from Gallery</div>
+                  <div class="qpa-upload-actions-row">
+                    <label for="qpa-camera" class="btn btn-primary btn-sm" id="qpa-btn-camera">&#128247; Take Photo</label>
+                    <label for="qpa-photo" class="btn btn-secondary btn-sm" id="qpa-btn-gallery">&#128444;&#65039; Choose from Gallery</label>
+                  </div>
+                  <div class="qpa-upload-sub">Supports JPG, JPEG, PNG, or WEBP images (Max 10 MB)</div>
+                </div>
+
+                <div class="qpa-preview-box" id="qpa-preview-box">
+                  <img id="qpa-preview-img" class="qpa-preview-thumb" src="" alt="Selected machine issue preview">
+                  <div class="qpa-preview-meta">
+                    <div class="qpa-preview-filename" id="qpa-preview-filename">photo.jpg</div>
+                    <div class="qpa-preview-actions">
+                      <button type="button" class="btn btn-whatsapp btn-sm" id="qpa-btn-share-now">&#128228; 1-Click Share Photo</button>
+                      <button type="button" class="btn btn-secondary btn-sm" id="qpa-btn-direct-wa">&#128172; Direct +91 88380 55968</button>
+                      <label for="qpa-camera" class="btn btn-primary btn-sm" id="qpa-btn-retake">&#128247; Retake</label>
+                      <label for="qpa-photo" class="btn btn-secondary btn-sm" id="qpa-btn-replace">&#128444;&#65039; Gallery</label>
+                      <button type="button" class="btn btn-secondary btn-sm" id="qpa-btn-remove" style="border-color: rgba(239, 68, 68, 0.45); color: #FCA5A5;">Remove</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="qpa-privacy-note">
+                  <span>&#128274;</span>
+                  <span>Your photo is used only to help prepare your service request. It is not stored on our website.</span>
+                </div>
+              </div>
+
               <div class="form-group">
                 <label for="qpa-name" class="form-label">Customer Name *</label>
                 <input type="text" id="qpa-name" class="form-control" placeholder="Enter your name" required>
@@ -539,44 +572,13 @@
                 <label for="qpa-desc" class="form-label">Short Problem Description</label>
                 <textarea id="qpa-desc" class="form-control" rows="2" placeholder="Briefly describe the issue or location area in Dharmapuri..."></textarea>
               </div>
-
-              <div class="form-group qpa-full-width" style="margin-bottom: 0.4rem;">
-                <label class="form-label">Add a Photo (Optional)</label>
-                <div class="qpa-upload-zone" id="qpa-upload-zone">
-                  <input type="file" id="qpa-camera" class="qpa-sr-file-input" accept="image/*" capture="environment" aria-label="Take photo with rear camera">
-                  <input type="file" id="qpa-photo" class="qpa-sr-file-input" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" aria-label="Choose gallery photo of your water purifier problem">
-                  <div class="qpa-upload-title">&#128247; Take a Photo or Choose from Gallery</div>
-                  <div class="qpa-upload-actions-row">
-                    <label for="qpa-camera" class="btn btn-primary btn-sm" id="qpa-btn-camera">&#128247; Take Photo</label>
-                    <label for="qpa-photo" class="btn btn-secondary btn-sm" id="qpa-btn-gallery">&#128444;&#65039; Choose from Gallery</label>
-                  </div>
-                  <div class="qpa-upload-sub">Supports JPG, JPEG, PNG, or WEBP images (Max 10 MB)</div>
-                </div>
-
-                <div class="qpa-preview-box" id="qpa-preview-box">
-                  <img id="qpa-preview-img" class="qpa-preview-thumb" src="" alt="Selected machine issue preview">
-                  <div class="qpa-preview-meta">
-                    <div class="qpa-preview-filename" id="qpa-preview-filename">photo.jpg</div>
-                    <div class="qpa-preview-actions">
-                      <label for="qpa-camera" class="btn btn-primary btn-sm" id="qpa-btn-retake">&#128247; Retake</label>
-                      <label for="qpa-photo" class="btn btn-secondary btn-sm" id="qpa-btn-replace">&#128444;&#65039; Gallery</label>
-                      <button type="button" class="btn btn-secondary btn-sm" id="qpa-btn-remove" style="border-color: rgba(239, 68, 68, 0.45); color: #FCA5A5;">Remove</button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="qpa-privacy-note">
-                  <span>&#128274;</span>
-                  <span>Your photo is used only to help prepare your service request. It is not stored on our website.</span>
-                </div>
-              </div>
             </div>
 
             <div id="qpa-alert" class="qpa-alert" role="alert"></div>
 
             <div style="margin-top: 1.25rem;">
               <button type="submit" id="btn-qpa-submit" class="btn btn-whatsapp btn-lg btn-full">
-                <span>&#128172;</span> Send Request on WhatsApp
+                <span>&#128172;</span> Send Request on WhatsApp (+91 88380 55968)
               </button>
             </div>
           </form>
@@ -894,7 +896,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="js/firebase-config.js"></script>
-  <script src="js/main.js?v=20261209_qpa_fix2"></script>
-  <script src="js/machines-crud.js?v=20261209_qpa_fix2"></script>
+  <script src="js/main.js?v=20261209_qpa_top1click"></script>
+  <script src="js/machines-crud.js?v=20261209_qpa_top1click"></script>
 </body>
 </html>

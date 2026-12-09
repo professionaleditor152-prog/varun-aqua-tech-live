@@ -418,6 +418,8 @@
     const previewBox = document.getElementById("qpa-preview-box");
     const previewImg = document.getElementById("qpa-preview-img");
     const filenameEl = document.getElementById("qpa-preview-filename");
+    const shareNowBtn = document.getElementById("qpa-btn-share-now");
+    const directWaBtn = document.getElementById("qpa-btn-direct-wa");
     const retakeBtn = document.getElementById("qpa-btn-retake");
     const replaceBtn = document.getElementById("qpa-btn-replace");
     const removeBtn = document.getElementById("qpa-btn-remove");
@@ -585,19 +587,15 @@
 
     window.addEventListener("pagehide", clearPhotoMemory);
 
-    const showManualFallbackAlert = (photoFileRef, whatsappUrl) => {
-      const safeName = escapeHtml(photoFileRef.name || "purifier-problem.jpg");
-      showQpaAlert(
-        "info",
-        `<div><strong>Browser File Sharing Unavailable:</strong> WhatsApp click-to-chat links cannot attach a local image file automatically. We opened WhatsApp (<strong>+91 88380 55968</strong>) with your details prefilled — download your photo below and attach it manually in WhatsApp.</div>` +
-        `<div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.65rem;">` +
-        `<button type="button" id="qpa-btn-download-photo" class="btn btn-primary btn-sm">&#11015;&#65039; Download Photo (${safeName})</button>` +
-        `<a href="${whatsappUrl}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">&#128172; Open WhatsApp (+91 88380 55968)</a>` +
-        `<button type="button" id="qpa-btn-clear-after" class="btn btn-secondary btn-sm">Clear Photo</button>` +
-        `</div>`
-      );
+    const bindAlertActionButtons = (photoFileRef) => {
       document.getElementById("qpa-btn-download-photo")?.addEventListener("click", () => {
         triggerFileDownload(photoFileRef);
+      });
+      document.getElementById("qpa-btn-copy-num")?.addEventListener("click", async (evt) => {
+        try {
+          await navigator.clipboard?.writeText("8838055968");
+          evt.currentTarget.textContent = "Copied 8838055968";
+        } catch (err) {}
       });
       document.getElementById("qpa-btn-clear-after")?.addEventListener("click", () => {
         clearPhotoMemory();
@@ -606,104 +604,161 @@
       });
     };
 
+    const showManualFallbackAlert = (photoFileRef, whatsappUrl, autoDownloaded = false) => {
+      const safeName = escapeHtml(photoFileRef.name || "purifier-problem.jpg");
+      const leadNote = autoDownloaded
+        ? `Your photo (<strong>${safeName}</strong>) was downloaded and WhatsApp (<strong>+91 88380 55968</strong>) opened with your details — please attach the downloaded image inside the WhatsApp chat.`
+        : `WhatsApp click-to-chat links cannot attach a local image file automatically. We opened WhatsApp (<strong>+91 88380 55968</strong>) with your details prefilled — download your photo below and attach it manually in WhatsApp.`;
+
+      showQpaAlert(
+        "info",
+        `<div>${leadNote}</div>` +
+        `<div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.65rem;">` +
+        `<button type="button" id="qpa-btn-download-photo" class="btn btn-primary btn-sm">&#11015;&#65039; Download Photo (${safeName})</button>` +
+        `<a href="${whatsappUrl}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">&#128172; Open +91 88380 55968 Chat</a>` +
+        `<button type="button" id="qpa-btn-copy-num" class="btn btn-secondary btn-sm">&#128203; Copy 8838055968</button>` +
+        `<button type="button" id="qpa-btn-clear-after" class="btn btn-secondary btn-sm">Clear Photo</button>` +
+        `</div>`
+      );
+      bindAlertActionButtons(photoFileRef);
+    };
+
+    const readFormFields = () => ({
+      name: document.getElementById("qpa-name")?.value.trim() || "",
+      phone: document.getElementById("qpa-phone")?.value.trim() || "",
+      machine: document.getElementById("qpa-machine")?.value || "Domestic RO Purifier",
+      problem: document.getElementById("qpa-problem")?.value || "Other Problem",
+      desc: document.getElementById("qpa-desc")?.value.trim() || ""
+    });
+
+    const buildMessageText = ({ name, phone, machine, problem, desc }) =>
+      `QUICK PROBLEM ASSIST REQUEST\n\n` +
+      `Customer Name: ${name || "Not provided"}\n` +
+      `Mobile Number: ${phone || "Not provided"}\n` +
+      `Machine Type: ${machine}\n` +
+      `Problem: ${problem}\n` +
+      `Description: ${desc || "Not specified"}`;
+
+    const sharePhotoOrFallback = async (photoFileRef, messageText, whatsappUrl, resetFormOnSuccess) => {
+      const shareData = {
+        title: "VARUN AQUA TECH - Quick Problem Assist",
+        text: messageText,
+        files: [photoFileRef]
+      };
+
+      const canNativeFileShare =
+        typeof navigator.share === "function" &&
+        typeof navigator.canShare === "function" &&
+        (() => {
+          try {
+            return navigator.canShare({ files: [photoFileRef] });
+          } catch (err) {
+            return false;
+          }
+        })();
+
+      if (canNativeFileShare) {
+        try {
+          // Invoke Web Share API directly inside the click/submit gesture so actual photo + text share together
+          await navigator.share(shareData);
+          showQpaAlert(
+            "info",
+            `<div>&#10003; Share completed with your captured photo and request details! In WhatsApp, send to <strong>VARUN AQUA TECH (+91 88380 55968)</strong>.</div>` +
+            `<div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.65rem;">` +
+            `<a href="${whatsappUrl}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">&#128172; Open +91 88380 55968 Chat</a>` +
+            `<button type="button" id="qpa-btn-copy-num" class="btn btn-secondary btn-sm">&#128203; Copy 8838055968</button>` +
+            `</div>`
+          );
+          bindAlertActionButtons(photoFileRef);
+          clearPhotoMemory();
+          if (resetFormOnSuccess) qpaForm.reset();
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") {
+            const safeName = escapeHtml(photoFileRef.name || "purifier-problem.jpg");
+            showQpaAlert(
+              "info",
+              `<div>Share cancelled. Your captured photo (<strong>${safeName}</strong>) is preserved above — tap <strong>1-Click Share Photo</strong> to try again, or open <strong>+91 88380 55968</strong> directly below.</div>` +
+              `<div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.65rem;">` +
+              `<button type="button" id="qpa-btn-download-photo" class="btn btn-secondary btn-sm">&#11015;&#65039; Download Photo</button>` +
+              `<a href="${whatsappUrl}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">&#128172; Open +91 88380 55968 Chat</a>` +
+              `<button type="button" id="qpa-btn-copy-num" class="btn btn-secondary btn-sm">&#128203; Copy 8838055968</button>` +
+              `<button type="button" id="qpa-btn-clear-after" class="btn btn-secondary btn-sm">Clear Photo</button>` +
+              `</div>`
+            );
+            bindAlertActionButtons(photoFileRef);
+            return;
+          }
+          // Non-abort share error -> fall through cleanly to fallback
+        }
+      }
+
+      // Fallback on browsers without file share (e.g. desktop): download photo & open +91 88380 55968 directly
+      triggerFileDownload(photoFileRef);
+      window.open(whatsappUrl, "_blank", "noopener");
+      showManualFallbackAlert(photoFileRef, whatsappUrl, true);
+    };
+
+    if (shareNowBtn) {
+      shareNowBtn.addEventListener("click", async () => {
+        clearQpaAlert();
+        if (!selectedPhotoFile) {
+          showQpaAlert("error", "Please take or choose a photo first.");
+          return;
+        }
+        const fields = readFormFields();
+        const messageText = buildMessageText(fields);
+        const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(messageText)}`;
+        await sharePhotoOrFallback(selectedPhotoFile, messageText, whatsappUrl, false);
+      });
+    }
+
+    if (directWaBtn) {
+      directWaBtn.addEventListener("click", () => {
+        clearQpaAlert();
+        const fields = readFormFields();
+        const messageText = buildMessageText(fields);
+        const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(messageText)}`;
+        if (selectedPhotoFile) {
+          triggerFileDownload(selectedPhotoFile);
+          window.open(whatsappUrl, "_blank", "noopener");
+          showManualFallbackAlert(selectedPhotoFile, whatsappUrl, true);
+          return;
+        }
+        window.open(whatsappUrl, "_blank", "noopener");
+      });
+    }
+
     qpaForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       clearQpaAlert();
 
-      const name = document.getElementById("qpa-name")?.value.trim() || "";
-      const phone = document.getElementById("qpa-phone")?.value.trim() || "";
-      const machine = document.getElementById("qpa-machine")?.value || "Domestic RO Purifier";
-      const problem = document.getElementById("qpa-problem")?.value || "Other Problem";
-      const desc = document.getElementById("qpa-desc")?.value.trim() || "";
+      const fields = readFormFields();
 
-      if (!name) {
+      if (!fields.name) {
         showQpaAlert("error", "Please enter your <strong>Customer Name</strong>.");
         document.getElementById("qpa-name")?.focus();
         return;
       }
 
-      const digitsOnly = phone.replace(/\D/g, "");
+      const digitsOnly = fields.phone.replace(/\D/g, "");
       if (digitsOnly.length < 10) {
         showQpaAlert("error", "Please enter a valid <strong>10-digit Mobile Number</strong>.");
         document.getElementById("qpa-phone")?.focus();
         return;
       }
 
-      const messageText =
-        `QUICK PROBLEM ASSIST REQUEST\n\n` +
-        `Customer Name: ${name}\n` +
-        `Mobile Number: ${phone}\n` +
-        `Machine Type: ${machine}\n` +
-        `Problem: ${problem}\n` +
-        `Description: ${desc || "Not specified"}`;
-
+      const messageText = buildMessageText(fields);
       const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(messageText)}`;
-      const photoFileRef = selectedPhotoFile;
 
-      if (photoFileRef) {
-        const shareData = {
-          title: "VARUN AQUA TECH - Quick Problem Assist",
-          text: messageText,
-          files: [photoFileRef]
-        };
-
-        const canNativeFileShare =
-          typeof navigator.share === "function" &&
-          typeof navigator.canShare === "function" &&
-          (() => {
-            try {
-              return navigator.canShare({ files: [photoFileRef] });
-            } catch (err) {
-              return false;
-            }
-          })();
-
-        if (canNativeFileShare) {
-          try {
-            // Invoke Web Share API directly inside the submit user gesture so actual image + text share together
-            await navigator.share(shareData);
-            showQpaAlert(
-              "info",
-              `&#10003; Share completed with your captured photo and request details! Send to <strong>VARUN AQUA TECH (+91 88380 55968)</strong> inside WhatsApp.`
-            );
-            clearPhotoMemory();
-            qpaForm.reset();
-            return;
-          } catch (err) {
-            if (err && err.name === "AbortError") {
-              // User cancelled native share sheet — preserve captured photo & details so they can retry or download
-              const safeName = escapeHtml(photoFileRef.name || "purifier-problem.jpg");
-              showQpaAlert(
-                "info",
-                `<div>Share cancelled. Your captured photo (<strong>${safeName}</strong>) is still ready above — tap <strong>Send Request on WhatsApp</strong> to share again, or use manual download below.</div>` +
-                `<div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.65rem;">` +
-                `<button type="button" id="qpa-btn-download-photo" class="btn btn-secondary btn-sm">&#11015;&#65039; Download Photo</button>` +
-                `<a href="${whatsappUrl}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">&#128172; Open WhatsApp Chat (+91 88380 55968)</a>` +
-                `<button type="button" id="qpa-btn-clear-after" class="btn btn-secondary btn-sm">Clear Photo</button>` +
-                `</div>`
-              );
-              document.getElementById("qpa-btn-download-photo")?.addEventListener("click", () => {
-                triggerFileDownload(photoFileRef);
-              });
-              document.getElementById("qpa-btn-clear-after")?.addEventListener("click", () => {
-                clearPhotoMemory();
-                clearQpaAlert();
-              });
-              return;
-            }
-            // Non-abort share error -> fall through cleanly to manual fallback below
-          }
-        }
-
-        // Fallback when browser does not support file sharing (e.g., Desktop Chrome/Edge or unsupported mobile browser)
-        window.open(whatsappUrl, "_blank", "noopener");
-        showManualFallbackAlert(photoFileRef, whatsappUrl);
+      if (selectedPhotoFile) {
+        await sharePhotoOrFallback(selectedPhotoFile, messageText, whatsappUrl, true);
         return;
       }
 
       // No photo attached: open WhatsApp directly with prefilled details
       window.open(whatsappUrl, "_blank", "noopener");
-      showQpaAlert("info", "&#10003; WhatsApp chat <strong>+91 88380 55968</strong> opened with your Quick Problem Assist details.");
+      showQpaAlert("info", "&#10003; WhatsApp chat <strong>+91 88380 55968</strong> opened directly with your Quick Problem Assist details.");
       qpaForm.reset();
     });
   };
