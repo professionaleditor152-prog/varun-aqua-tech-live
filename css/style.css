@@ -1967,7 +1967,6 @@ html[data-theme="light"] .machine-card-share-btn {
   background: rgba(3, 6, 9, 0.7);
   padding: 1.15rem;
   text-align: center;
-  cursor: pointer;
   transition: var(--transition);
 }
 
@@ -1975,6 +1974,25 @@ html[data-theme="light"] .machine-card-share-btn {
   border-color: var(--color-aqua);
   background: rgba(0, 207, 255, 0.08);
   box-shadow: 0 0 18px rgba(0, 207, 255, 0.16);
+}
+
+.qpa-sr-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  opacity: 0.001;
+}
+
+.qpa-upload-actions-row label.btn,
+.qpa-preview-actions label.btn {
+  cursor: pointer;
+  user-select: none;
 }
 
 .qpa-file-input {
@@ -2786,3 +2804,18 @@ html[data-theme="light"] .sheet-container {
 }
 html[data-theme="light"] .sheet-title,
 html[data-theme="light"] .cart-drawer-header h3 { color: #071525; }
+html[data-theme="light"] .qpa-upload-zone,
+html[data-theme="light"] .qpa-preview-box {
+  background: #F8FAFC;
+  border-color: rgba(2, 132, 199, 0.35);
+}
+html[data-theme="light"] .qpa-preview-filename { color: #071525; }
+html[data-theme="light"] .qpa-alert.info {
+  background: rgba(2, 132, 199, 0.08);
+  border-color: rgba(2, 132, 199, 0.38);
+  color: #071525;
+}
+html[data-theme="light"] .qpa-alert.error {
+  background: rgba(239, 68, 68, 0.1);
+  color: #991B1B;
+}
