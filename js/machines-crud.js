@@ -325,7 +325,7 @@ class MachineManager {
         slides[current].classList.remove("is-active");
         current = (current + 1) % slides.length;
         slides[current].classList.add("is-active");
-      }, 5200);
+      }, 3800);
     }
   }
 

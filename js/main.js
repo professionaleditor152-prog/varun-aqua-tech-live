@@ -410,7 +410,10 @@
     const qpaForm = document.getElementById("quickAssistForm");
     if (!qpaForm) return;
 
+    const cameraInput = document.getElementById("qpa-camera");
     const photoInput = document.getElementById("qpa-photo");
+    const cameraBtn = document.getElementById("qpa-btn-camera");
+    const galleryBtn = document.getElementById("qpa-btn-gallery");
     const uploadZone = document.getElementById("qpa-upload-zone");
     const previewBox = document.getElementById("qpa-preview-box");
     const previewImg = document.getElementById("qpa-preview-img");
@@ -444,6 +447,7 @@
         tempObjectUrl = null;
       }
       selectedPhotoFile = null;
+      if (cameraInput) cameraInput.value = "";
       if (photoInput) photoInput.value = "";
       if (previewImg) previewImg.removeAttribute("src");
       if (previewBox) previewBox.classList.remove("active");
@@ -475,6 +479,28 @@
       if (previewBox) previewBox.classList.add("active");
     };
 
+    if (cameraBtn && cameraInput) {
+      cameraBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        cameraInput.click();
+      });
+    }
+
+    if (galleryBtn && photoInput) {
+      galleryBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        photoInput.click();
+      });
+    }
+
+    if (cameraInput) {
+      cameraInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handlePhotoSelected(e.target.files[0]);
+        }
+      });
+    }
+
     if (photoInput) {
       photoInput.addEventListener("change", (e) => {
         if (e.target.files && e.target.files[0]) {
@@ -484,6 +510,10 @@
     }
 
     if (uploadZone) {
+      uploadZone.addEventListener("click", (e) => {
+        if (e.target.closest("button")) return;
+        if (photoInput) photoInput.click();
+      });
       uploadZone.addEventListener("dragover", (e) => {
         e.preventDefault();
         uploadZone.classList.add("dragover");
@@ -534,6 +564,9 @@
         return;
       }
 
+      const photoFileRef = selectedPhotoFile;
+      const photoName = photoFileRef ? photoFileRef.name : "";
+
       const messageText =
         `Hello VARUN AQUA TECH,\n\n` +
         `*QUICK PROBLEM ASSIST REQUEST*\n` +
@@ -542,47 +575,43 @@
         `Machine Type: ${machine}\n` +
         `Problem: ${problem}\n` +
         (desc ? `Description: ${desc}\n` : "") +
+        (photoName ? `Captured Photo: ${photoName} (attached below)\n` : "") +
         `\nPlease assist with inspection/service in Dharmapuri.`;
 
       const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(messageText)}`;
-      const photoFileRef = selectedPhotoFile;
-      const photoName = photoFileRef ? photoFileRef.name : "";
 
-      if (photoFileRef && navigator.canShare && navigator.canShare({ files: [photoFileRef] })) {
-        try {
-          await navigator.share({
-            title: "VARUN AQUA TECH - Quick Problem Assist",
-            text: messageText,
-            files: [photoFileRef]
-          });
-          showQpaAlert(
-            "info",
-            `&#10003; Share sheet opened with your request and selected photo (<strong>${photoName}</strong>). Choose WhatsApp and send to <strong>+91 88380 55968</strong>. <a href="${whatsappUrl}" target="_blank" rel="noopener" style="color: var(--color-aqua); text-decoration: underline;">Or open WhatsApp directly &rarr;</a>`
-          );
-          clearPhotoMemory();
-          qpaForm.reset();
-          return;
-        } catch (err) {
-          if (err && err.name === "AbortError") {
-            showQpaAlert(
-              "info",
-              `Share cancelled. <a href="${whatsappUrl}" target="_blank" rel="noopener" style="color: var(--color-aqua); text-decoration: underline;">Click here to open WhatsApp with your details</a> and attach <strong>${photoName}</strong> directly inside WhatsApp.`
-            );
-            return;
-          }
-          // Fall through to standard WhatsApp link with manual attachment instruction
-        }
-      }
-
+      // Always open direct WhatsApp chat +91 88380 55968 with all details
       window.open(whatsappUrl, "_blank", "noopener");
 
-      if (photoName) {
+      if (photoFileRef) {
+        const canNativeShare = Boolean(navigator.canShare && navigator.canShare({ files: [photoFileRef] }));
+        if (canNativeShare) {
+          showQpaAlert(
+            "info",
+            `&#10003; WhatsApp chat <strong>+91 88380 55968</strong> opened directly with your details. <button type="button" id="qpa-btn-share-photo" class="btn btn-primary btn-sm" style="margin: 0.45rem 0.45rem 0 0;">&#128247; Share Photo (${photoName})</button> or attach it inside WhatsApp.`
+          );
+          const sharePhotoBtn = document.getElementById("qpa-btn-share-photo");
+          if (sharePhotoBtn) {
+            sharePhotoBtn.addEventListener("click", async () => {
+              try {
+                await navigator.share({
+                  title: "VARUN AQUA TECH - Purifier Photo",
+                  text: messageText,
+                  files: [photoFileRef]
+                });
+              } catch (err) {}
+            });
+          }
+          qpaForm.reset();
+          return;
+        }
+
         showQpaAlert(
           "info",
-          `WhatsApp has been opened with your service request. Because this browser cannot automatically attach local image files to WhatsApp links, please attach your photo (<strong>${photoName}</strong>) manually inside the WhatsApp chat.`
+          `&#10003; WhatsApp chat <strong>+91 88380 55968</strong> opened directly with your service details. Please attach your photo (<strong>${photoName}</strong>) inside the WhatsApp chat.`
         );
       } else {
-        showQpaAlert("info", "&#10003; WhatsApp opened with your Quick Problem Assist service request.");
+        showQpaAlert("info", "&#10003; WhatsApp chat <strong>+91 88380 55968</strong> opened directly with your Quick Problem Assist service request.");
       }
 
       clearPhotoMemory();

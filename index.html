@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@400;500;600;700&family=Outfit:wght@300;400&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261209_promo4">
+  <link rel="stylesheet" href="css/style.css?v=20261209_camera_direct">
 
   <script type="application/ld+json">
   {
@@ -543,8 +543,13 @@
               <div class="form-group qpa-full-width" style="margin-bottom: 0.4rem;">
                 <label class="form-label">Add a Photo (Optional)</label>
                 <div class="qpa-upload-zone" id="qpa-upload-zone">
-                  <input type="file" id="qpa-photo" class="qpa-file-input" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" aria-label="Select or take a photo of your water purifier problem">
-                  <div class="qpa-upload-title">&#128247; Tap to choose gallery photo or camera</div>
+                  <input type="file" id="qpa-camera" accept="image/*" capture="environment" style="display: none;" aria-label="Open camera to capture water purifier problem photo">
+                  <input type="file" id="qpa-photo" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" style="display: none;" aria-label="Choose gallery photo of your water purifier problem">
+                  <div class="qpa-upload-title">&#128247; Capture with Camera or Upload Photo</div>
+                  <div class="qpa-upload-actions-row">
+                    <button type="button" class="btn btn-primary btn-sm" id="qpa-btn-camera">&#128247; Open Camera</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="qpa-btn-gallery">&#128444;&#65039; Choose from Gallery</button>
+                  </div>
                   <div class="qpa-upload-sub">Supports JPG, JPEG, PNG, or WEBP (Max 10 MB)</div>
                 </div>
 
@@ -888,7 +893,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="js/firebase-config.js"></script>
-  <script src="js/main.js?v=20261209_promo4"></script>
-  <script src="js/machines-crud.js?v=20261209_promo4"></script>
+  <script src="js/main.js?v=20261209_camera_direct"></script>
+  <script src="js/machines-crud.js?v=20261209_camera_direct"></script>
 </body>
 </html>
