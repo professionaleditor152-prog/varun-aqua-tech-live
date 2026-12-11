@@ -227,6 +227,7 @@ class MachineManager {
     this.searchQuery = "";
     this.assetPrefix = this.detectAssetPrefix();
     this.activeTab = "upload";
+    this.blobUrlCache = new Map();
     this.init();
   }
 
@@ -244,7 +245,28 @@ class MachineManager {
 
   resolveImagePath(imgPath) {
     if (!imgPath) return this.assetPrefix + "assets/bele-water-purifier.jpg";
-    if (imgPath.startsWith("http://") || imgPath.startsWith("https://") || imgPath.startsWith("data:") || imgPath.startsWith("blob:")) {
+    if (imgPath.startsWith("data:")) {
+      if (this.blobUrlCache.has(imgPath)) {
+        return this.blobUrlCache.get(imgPath);
+      }
+      try {
+        const commaIdx = imgPath.indexOf(",");
+        if (commaIdx !== -1) {
+          const header = imgPath.slice(0, commaIdx);
+          const mimeMatch = header.match(/data:([^;]+)/);
+          const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
+          const b64 = imgPath.slice(commaIdx + 1);
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const blobUrl = URL.createObjectURL(new Blob([bytes], { type: mime }));
+          this.blobUrlCache.set(imgPath, blobUrl);
+          return blobUrl;
+        }
+      } catch (e) {}
+      return imgPath;
+    }
+    if (imgPath.startsWith("http://") || imgPath.startsWith("https://") || imgPath.startsWith("blob:")) {
       return imgPath;
     }
     const clean = imgPath.replace(/^(\.\.\/|\.\/)/, "");
@@ -859,10 +881,19 @@ class MachineManager {
       const entry = { vp, firstGroup, cachedGroupWidth: 0 };
       laneData.push(entry);
 
+      let centeredOnce = false;
       if ("ResizeObserver" in window && firstGroup) {
         new ResizeObserver((entries) => {
           const w = entries[0]?.contentRect?.width;
-          if (w > 0) entry.cachedGroupWidth = w;
+          if (w > 0) {
+            entry.cachedGroupWidth = w;
+            if (!centeredOnce) {
+              centeredOnce = true;
+              requestAnimationFrame(() => {
+                vp.scrollLeft = w;
+              });
+            }
+          }
         }).observe(firstGroup);
       }
 
@@ -931,23 +962,6 @@ class MachineManager {
       window.addEventListener("pointerup", onEnd, { passive: true });
       window.addEventListener("pointercancel", onEnd, { passive: true });
     });
-
-    // Separate layout reads from scrollLeft writes across all lanes to eliminate forced reflows
-    requestAnimationFrame(() => {
-      for (const entry of laneData) {
-        if (entry.firstGroup) {
-          const w = entry.firstGroup.offsetWidth;
-          if (w > 0) entry.cachedGroupWidth = w;
-        }
-      }
-      requestAnimationFrame(() => {
-        for (const entry of laneData) {
-          if (entry.cachedGroupWidth > 0) {
-            entry.vp.scrollLeft = entry.cachedGroupWidth;
-          }
-        }
-      });
-    });
   }
 
   renderCatalog() {
@@ -1002,8 +1016,8 @@ class MachineManager {
       ? filtered.filter((_, i) => i % 2 === 1)
       : (filtered.length > 1 ? [...filtered.slice(1), filtered[0]] : filtered);
 
-    const lane1Base = this.buildLaneBaseList(lane1Source, 8);
-    const lane2Base = this.buildLaneBaseList(lane2Source, 8);
+    const lane1Base = this.buildLaneBaseList(lane1Source, 5);
+    const lane2Base = this.buildLaneBaseList(lane2Source, 5);
 
     const lane1Group = lane1Base.map((m, idx) => this.renderMachineCard(m, idx >= lane1Source.length)).join("");
     const lane2Group = lane2Base.map((m, idx) => this.renderMachineCard(m, idx >= lane2Source.length)).join("");

@@ -189,22 +189,21 @@
     let startScroll = 0;
     let cachedGroupWidth = 0;
 
+    let centeredOnce = false;
     if ("ResizeObserver" in window && firstGroup) {
       new ResizeObserver((entries) => {
         const w = entries[0]?.contentRect?.width;
-        if (w > 0) cachedGroupWidth = w;
+        if (w > 0) {
+          cachedGroupWidth = w;
+          if (!centeredOnce) {
+            centeredOnce = true;
+            requestAnimationFrame(() => {
+              host.scrollLeft = w;
+            });
+          }
+        }
       }).observe(firstGroup);
     }
-
-    requestAnimationFrame(() => {
-      const w = firstGroup ? firstGroup.offsetWidth : 0;
-      if (w > 0) {
-        cachedGroupWidth = w;
-        requestAnimationFrame(() => {
-          host.scrollLeft = w;
-        });
-      }
-    });
 
     const pause = () => {
       clearTimeout(resumeTimer);
