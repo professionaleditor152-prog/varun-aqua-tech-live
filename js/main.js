@@ -1,6 +1,8 @@
 ﻿document.addEventListener("DOMContentLoaded", () => {
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const supportsHoverTilt = window.matchMedia("(hover: hover) and (pointer: fine)").matches && !prefersReducedMotion;
+  const initialScrollY = window.scrollY;
+  const isMobileViewport = window.innerWidth < 768;
   const WHATSAPP_NUMBER = "918838055968";
 
   // 0. White / Dark Background Theme Switcher
@@ -25,7 +27,10 @@
 
     const applyTheme = (theme) => {
       const isLight = theme === "light";
-      document.documentElement.dataset.theme = isLight ? "light" : "dark";
+      const nextVal = isLight ? "light" : "dark";
+      if (document.documentElement.dataset.theme !== nextVal) {
+        document.documentElement.dataset.theme = nextVal;
+      }
       if (btn) {
         const iconEl = btn.querySelector(".theme-switch-icon");
         const labelEl = btn.querySelector(".theme-switch-label");
@@ -40,7 +45,9 @@
       const stored = localStorage.getItem("varun_theme");
       if (stored === "light" || stored === "dark") savedTheme = stored;
     } catch (e) {}
-    applyTheme(savedTheme);
+    if (savedTheme === "light") {
+      applyTheme("light");
+    }
 
     if (btn) {
       btn.addEventListener("click", () => {
@@ -90,16 +97,16 @@
 
   // 2. Sticky Header Scroll Effect (Transparent -> Dark Glass on Scroll)
   const header = document.querySelector(".site-header");
-  const updateHeaderScroll = () => {
+  const updateHeaderScroll = (scrollTopVal = window.scrollY) => {
     if (!header) return;
-    if (window.scrollY > 24) {
+    if (scrollTopVal > 24) {
       header.classList.add("scrolled");
     } else {
       header.classList.remove("scrolled");
     }
   };
-  updateHeaderScroll();
-  window.addEventListener("scroll", updateHeaderScroll, { passive: true });
+  updateHeaderScroll(initialScrollY);
+  window.addEventListener("scroll", () => updateHeaderScroll(), { passive: true });
 
   // 3. Cinematic Hero Word Reveal & Ambient Water Particles
   const heroSection = document.querySelector(".hero-section");
@@ -137,7 +144,7 @@
       const particleWrap = document.createElement("div");
       particleWrap.className = "hero-particles";
       particleWrap.setAttribute("aria-hidden", "true");
-      const count = window.innerWidth < 768 ? 7 : 14;
+      const count = isMobileViewport ? 7 : 14;
       for (let i = 0; i < count; i++) {
         const dot = document.createElement("span");
         dot.className = "water-particle";
