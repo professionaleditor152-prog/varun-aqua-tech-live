@@ -16,8 +16,12 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@400;500;600;700&family=Outfit:wght@300;400&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261209_qpa_top1click">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@400;500;600;700&family=Outfit:wght@300;400&family=Space+Grotesk:wght@700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@400;500;600;700&family=Outfit:wght@300;400&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@400;500;600;700&family=Outfit:wght@300;400&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet"></noscript>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preload" as="image" type="image/avif" href="assets/hero-desktop-640.avif?v=20261211_perf" imagesrcset="assets/hero-desktop-640.avif?v=20261211_perf 640w, assets/hero-desktop.avif?v=20261211_perf 1024w" imagesizes="(max-width: 767px) 100vw, 1024px" fetchpriority="high">
+  <link rel="stylesheet" href="css/style.css?v=20261211_perf">
 
   <script type="application/ld+json">
   {
@@ -130,7 +134,7 @@
   <header class="site-header">
     <div class="container header-container">
       <a href="./" class="brand-logo" aria-label="VARUN AQUA TECH Home">
-        <img src="assets/logo.png" alt="VARUN AQUA TECH Logo" class="brand-logo-img">
+        <picture><source type="image/avif" srcset="assets/logo.avif?v=20261211_perf"><source type="image/webp" srcset="assets/logo.webp?v=20261211_perf"><img src="assets/logo.png" alt="VARUN AQUA TECH Logo" class="brand-logo-img" decoding="async" width="40" height="40"></picture>
         <div class="brand-text-block">
           <span class="brand-text-name">VARUN <span style="color: var(--color-cyan);">AQUA TECH</span></span>
           <span class="brand-text-owner">Dharmapuri</span>
@@ -171,7 +175,7 @@
   <aside class="mobile-nav-drawer" aria-label="Mobile Navigation Drawer">
     <div class="mobile-drawer-header">
       <div style="display: flex; align-items: center; gap: 0.6rem;">
-        <img src="assets/logo.png" alt="VARUN AQUA TECH" style="width: 40px; height: 40px; aspect-ratio: 1 / 1; object-fit: contain;">
+        <picture><source type="image/avif" srcset="assets/logo.avif?v=20261211_perf"><source type="image/webp" srcset="assets/logo.webp?v=20261211_perf"><img src="assets/logo.png" alt="VARUN AQUA TECH" style="width: 40px; height: 40px; aspect-ratio: 1 / 1; object-fit: contain;" decoding="async" width="40" height="40" loading="lazy"></picture>
         <div>
           <div style="font-weight: 700; font-size: 1rem; color: var(--color-white);">VARUN AQUA TECH</div>
           <div style="font-size: 0.72rem; color: var(--color-cyan); font-weight: 600;">Founder: Selvam .V</div>
@@ -206,7 +210,7 @@
     <!-- 1. MOBILE-FIRST RESPONSIVE HERO (BLENDED PORTRAIT/LANDSCAPE + FOUNDER SHOWCASE) -->
     <section class="hero-section hero-lifestyle" id="hero">
       <div class="hero-media-frame">
-        <img src="assets/hero-desktop.jpg?v=20261208_nocrop" alt="Mother and daughter enjoying pure drinking water at home - VARUN AQUA TECH" class="hero-bg-photo" width="1024" height="768" fetchpriority="high" decoding="async">
+        <picture><source type="image/avif" srcset="assets/hero-desktop-640.avif?v=20261211_perf 640w, assets/hero-desktop.avif?v=20261211_perf 1024w" sizes="(max-width: 767px) 100vw, 1024px"><source type="image/webp" srcset="assets/hero-desktop-640.webp?v=20261211_perf 640w, assets/hero-desktop.webp?v=20261211_perf 1024w" sizes="(max-width: 767px) 100vw, 1024px"><img src="assets/hero-desktop.jpg?v=20261211_perf" alt="Mother and daughter enjoying pure drinking water at home - VARUN AQUA TECH" class="hero-bg-photo" width="1024" height="768" fetchpriority="high" decoding="async" loading="eager" srcset="assets/hero-desktop-640.jpg?v=20261211_perf 640w, assets/hero-desktop.jpg?v=20261211_perf 1024w" sizes="(max-width: 767px) 100vw, 1024px"></picture>
         <div class="hero-bg-scrim" aria-hidden="true"></div>
       </div>
 
@@ -235,7 +239,7 @@
           <div class="hero-visual-founder">
             <div class="founder-portrait-wrap">
               <div class="founder-portrait-circle">
-                <img src="assets/founder-selvam.jpg" alt="Selvam .V - Founder &amp; Proprietor of VARUN AQUA TECH" width="310" height="310">
+                <picture><source type="image/avif" srcset="assets/founder-selvam.avif?v=20261211_perf"><source type="image/webp" srcset="assets/founder-selvam.webp?v=20261211_perf"><img src="assets/founder-selvam.jpg" alt="Selvam .V - Founder &amp; Proprietor of VARUN AQUA TECH" width="310" height="303" decoding="async" loading="eager"></picture>
               </div>
             </div>
 
@@ -255,20 +259,35 @@
           <div class="promo-slides" id="promo-slides">
             <div class="promo-slide is-active">
               <picture>
-                <source media="(min-width: 901px)" srcset="assets/newyear-2027-desktop.jpg">
-                <img src="assets/newyear-2027-mobile.jpg" alt="VARUN AQUA TECH New Year 2027 Promotion" class="promo-slide-img" loading="eager" decoding="async">
+                <source media="(min-width: 901px)" type="image/avif" srcset="assets/newyear-2027-desktop.avif?v=20261211_perf">
+                <source media="(min-width: 901px)" type="image/webp" srcset="assets/newyear-2027-desktop.webp?v=20261211_perf">
+                <source media="(min-width: 901px)" srcset="assets/newyear-2027-desktop.jpg?v=20261211_perf">
+                <source type="image/avif" srcset="assets/newyear-2027-mobile-640.avif?v=20261211_perf 640w, assets/newyear-2027-mobile.avif?v=20261211_perf 1280w" sizes="94vw">
+                <source type="image/webp" srcset="assets/newyear-2027-mobile-640.webp?v=20261211_perf 640w, assets/newyear-2027-mobile.webp?v=20261211_perf 1280w" sizes="94vw">
+                <img src="assets/newyear-2027-mobile.jpg?v=20261211_perf" alt="VARUN AQUA TECH New Year 2027 Promotion" class="promo-slide-img" width="1280" height="362" loading="eager" fetchpriority="high" decoding="async">
               </picture>
             </div>
             <div class="promo-slide">
-              <img src="assets/newyear-2027-slide3.jpg" alt="VARUN AQUA TECH Pure Water 2027" class="promo-slide-img" loading="lazy" decoding="async">
-            </div>
-            <div class="promo-slide">
-              <img src="assets/newyear-2027-slide4.jpg" alt="VARUN AQUA TECH Happy New Year 2027" class="promo-slide-img" loading="lazy" decoding="async">
+              <picture>
+                <source type="image/avif" srcset="assets/newyear-2027-slide3-640.avif 640w, assets/newyear-2027-slide3.avif 1280w" sizes="(max-width: 900px) 94vw, 1240px">
+                <source type="image/webp" srcset="assets/newyear-2027-slide3-640.webp 640w, assets/newyear-2027-slide3.webp 1280w" sizes="(max-width: 900px) 94vw, 1240px">
+                <img src="assets/newyear-2027-slide3.jpg" alt="VARUN AQUA TECH Pure Water 2027" class="promo-slide-img" width="1280" height="231" loading="lazy" decoding="async">
+              </picture>
             </div>
             <div class="promo-slide">
               <picture>
-                <source media="(min-width: 901px)" srcset="assets/newyear-2027-mobile.jpg">
-                <img src="assets/newyear-2027-desktop.jpg" alt="VARUN AQUA TECH New Year Offer" class="promo-slide-img" loading="lazy" decoding="async">
+                <source type="image/avif" srcset="assets/newyear-2027-slide4-640.avif 640w, assets/newyear-2027-slide4.avif 1280w" sizes="(max-width: 900px) 94vw, 1240px">
+                <source type="image/webp" srcset="assets/newyear-2027-slide4-640.webp 640w, assets/newyear-2027-slide4.webp 1280w" sizes="(max-width: 900px) 94vw, 1240px">
+                <img src="assets/newyear-2027-slide4.jpg" alt="VARUN AQUA TECH Happy New Year 2027" class="promo-slide-img" width="1280" height="231" loading="lazy" decoding="async">
+              </picture>
+            </div>
+            <div class="promo-slide">
+              <picture>
+                <source media="(min-width: 901px)" type="image/avif" srcset="assets/newyear-2027-mobile-640.avif 640w, assets/newyear-2027-mobile.avif 1280w" sizes="1240px">
+                <source media="(min-width: 901px)" type="image/webp" srcset="assets/newyear-2027-mobile-640.webp 640w, assets/newyear-2027-mobile.webp 1280w" sizes="1240px">
+                <source type="image/avif" srcset="assets/newyear-2027-desktop-640.avif 640w, assets/newyear-2027-desktop.avif 1280w" sizes="94vw">
+                <source type="image/webp" srcset="assets/newyear-2027-desktop-640.webp 640w, assets/newyear-2027-desktop.webp 1280w" sizes="94vw">
+                <img src="assets/newyear-2027-desktop.jpg" alt="VARUN AQUA TECH New Year Offer" class="promo-slide-img" width="1280" height="222" loading="lazy" decoding="async">
               </picture>
             </div>
           </div>
@@ -354,7 +373,7 @@
             <article class="service-card">
               <div class="service-card-img-wrap">
                 <span class="service-card-badge">Doorstep Fitting</span>
-                <img src="assets/service-installation.jpg" alt="RO Water Purifier Installation by VARUN AQUA TECH" loading="lazy">
+                <picture><source type="image/avif" srcset="assets/service-installation-480.avif 480w, assets/service-installation.avif 960w" sizes="(max-width: 600px) 245px, 285px"><source type="image/webp" srcset="assets/service-installation-480.webp 480w, assets/service-installation.webp 960w" sizes="(max-width: 600px) 245px, 285px"><img src="assets/service-installation.jpg" alt="RO Water Purifier Installation by VARUN AQUA TECH" loading="lazy" decoding="async" width="285" height="140"></picture>
               </div>
               <div class="service-card-body">
                 <div class="service-card-meta">
@@ -373,7 +392,7 @@
             <article class="service-card">
               <div class="service-card-img-wrap">
                 <span class="service-card-badge">TDS Calibration</span>
-                <img src="assets/service-maintenance.jpg" alt="RO Water Purifier Routine Maintenance" loading="lazy">
+                <picture><source type="image/avif" srcset="assets/service-maintenance-480.avif 480w, assets/service-maintenance.avif 960w" sizes="(max-width: 600px) 245px, 285px"><source type="image/webp" srcset="assets/service-maintenance-480.webp 480w, assets/service-maintenance.webp 960w" sizes="(max-width: 600px) 245px, 285px"><img src="assets/service-maintenance.jpg" alt="RO Water Purifier Routine Maintenance" loading="lazy" decoding="async" width="285" height="140"></picture>
               </div>
               <div class="service-card-body">
                 <div class="service-card-meta">
@@ -392,7 +411,7 @@
             <article class="service-card">
               <div class="service-card-img-wrap">
                 <span class="service-card-badge">Fast Diagnostics</span>
-                <img src="assets/service-repair.jpg" alt="RO Repair &amp; Service Dharmapuri" loading="lazy">
+                <picture><source type="image/avif" srcset="assets/service-repair-480.avif 480w, assets/service-repair.avif 960w" sizes="(max-width: 600px) 245px, 285px"><source type="image/webp" srcset="assets/service-repair-480.webp 480w, assets/service-repair.webp 960w" sizes="(max-width: 600px) 245px, 285px"><img src="assets/service-repair.jpg" alt="RO Repair &amp; Service Dharmapuri" loading="lazy" decoding="async" width="285" height="140"></picture>
               </div>
               <div class="service-card-body">
                 <div class="service-card-meta">
@@ -411,7 +430,7 @@
             <article class="service-card">
               <div class="service-card-img-wrap">
                 <span class="service-card-badge">Genuine Spares</span>
-                <img src="assets/service-filters.jpg" alt="Filter and Membrane Replacement by VARUN AQUA TECH" loading="lazy">
+                <picture><source type="image/avif" srcset="assets/service-filters-480.avif 480w, assets/service-filters.avif 960w" sizes="(max-width: 600px) 245px, 285px"><source type="image/webp" srcset="assets/service-filters-480.webp 480w, assets/service-filters.webp 960w" sizes="(max-width: 600px) 245px, 285px"><img src="assets/service-filters.jpg" alt="Filter and Membrane Replacement by VARUN AQUA TECH" loading="lazy" decoding="async" width="285" height="140"></picture>
               </div>
               <div class="service-card-body">
                 <div class="service-card-meta">
@@ -430,7 +449,7 @@
             <article class="service-card">
               <div class="service-card-img-wrap">
                 <span class="service-card-badge">50-5000 LPH</span>
-                <img src="assets/commercial-plant.jpg" alt="Commercial RO Solutions by VARUN AQUA TECH" loading="lazy">
+                <picture><source type="image/avif" srcset="assets/commercial-plant-480.avif 480w, assets/commercial-plant.avif 960w" sizes="(max-width: 600px) 480px, 960px"><source type="image/webp" srcset="assets/commercial-plant-480.webp 480w, assets/commercial-plant.webp 960w" sizes="(max-width: 600px) 480px, 960px"><img src="assets/commercial-plant.jpg" alt="Commercial RO Solutions by VARUN AQUA TECH" loading="lazy" decoding="async" width="285" height="140"></picture>
               </div>
               <div class="service-card-body">
                 <div class="service-card-meta">
@@ -449,7 +468,7 @@
             <article class="service-card">
               <div class="service-card-img-wrap">
                 <span class="service-card-badge">Annual Care Plans</span>
-                <img src="assets/service-amc.jpg" alt="RO AMC Maintenance Contracts" loading="lazy">
+                <picture><source type="image/avif" srcset="assets/service-amc-480.avif 480w, assets/service-amc.avif 960w" sizes="(max-width: 600px) 245px, 285px"><source type="image/webp" srcset="assets/service-amc-480.webp 480w, assets/service-amc.webp 960w" sizes="(max-width: 600px) 245px, 285px"><img src="assets/service-amc.jpg" alt="RO AMC Maintenance Contracts" loading="lazy" decoding="async" width="285" height="140"></picture>
               </div>
               <div class="service-card-body">
                 <div class="service-card-meta">
@@ -468,7 +487,7 @@
             <article class="service-card">
               <div class="service-card-img-wrap">
                 <span class="service-card-badge">New Purifiers</span>
-                <img src="assets/service-sales.jpg" alt="RO Water Purifier Sales in Dharmapuri" loading="lazy">
+                <picture><source type="image/avif" srcset="assets/service-sales-480.avif 480w, assets/service-sales.avif 960w" sizes="(max-width: 600px) 245px, 285px"><source type="image/webp" srcset="assets/service-sales-480.webp 480w, assets/service-sales.webp 960w" sizes="(max-width: 600px) 245px, 285px"><img src="assets/service-sales.jpg" alt="RO Water Purifier Sales in Dharmapuri" loading="lazy" decoding="async" width="285" height="140"></picture>
               </div>
               <div class="service-card-body">
                 <div class="service-card-meta">
@@ -702,7 +721,7 @@
       <div class="container">
         <div class="split-section">
           <div class="split-visual">
-            <img src="assets/ro-service-technician-filters.jpg" alt="Certified RO Technician Service &amp; Filter Replacements by VARUN AQUA TECH in Dharmapuri" width="600" height="420" loading="lazy" style="object-fit: cover;">
+            <picture><source type="image/avif" srcset="assets/ro-service-technician-filters-480.avif 480w, assets/ro-service-technician-filters.avif 960w" sizes="(max-width: 600px) 480px, 960px"><source type="image/webp" srcset="assets/ro-service-technician-filters-480.webp 480w, assets/ro-service-technician-filters.webp 960w" sizes="(max-width: 600px) 480px, 960px"><img src="assets/ro-service-technician-filters.jpg" alt="Certified RO Technician Service &amp; Filter Replacements by VARUN AQUA TECH in Dharmapuri" width="600" height="420" loading="lazy" style="object-fit: cover;" decoding="async"></picture>
             <div style="display: flex; gap: 0.6rem; margin-top: 0.75rem; flex-wrap: wrap;">
               <span class="badge badge-aqua" style="margin-bottom: 0;">&#10003; 15+ Years Hands-on Experience</span>
               <span class="badge badge-navy" style="margin-bottom: 0;">Founder: Selvam .V</span>
@@ -821,7 +840,7 @@
       <div class="footer-top">
         <div class="footer-brand">
           <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.85rem;">
-            <img src="assets/logo.png" alt="VARUN AQUA TECH" style="width: 46px; height: 46px; aspect-ratio: 1 / 1; object-fit: contain; background: #fff; padding: 3px; border-radius: 8px;">
+            <picture><source type="image/avif" srcset="assets/logo.avif?v=20261211_perf"><source type="image/webp" srcset="assets/logo.webp?v=20261211_perf"><img src="assets/logo.png" alt="VARUN AQUA TECH" style="width: 46px; height: 46px; aspect-ratio: 1 / 1; object-fit: contain; background: #fff; padding: 3px; border-radius: 8px;" decoding="async" width="46" height="46" loading="lazy"></picture>
             <div>
               <div style="font-weight: 700; font-size: 1.15rem; color: #FFFFFF;">VARUN <span style="color: var(--color-cyan);">AQUA TECH</span></div>
               <div style="font-size: 0.75rem; color: var(--color-cyan); font-weight: 600;">Founder: Selvam .V</div>
@@ -893,11 +912,10 @@
   </a>
 
   <!-- Firebase SDK (v10 compat) -->
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="js/firebase-config.js"></script>
-  <script src="js/main.js?v=20261209_qpa_top1click"></script>
-  <script src="js/machines-crud.js?v=20261209_qpa_top1click"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script defer src="js/firebase-config.js?v=20261211_perf"></script>
+  <script defer src="js/main.js?v=20261211_perf"></script>
+  <script defer src="js/machines-crud.js?v=20261211_perf"></script>
 </body>
 </html>

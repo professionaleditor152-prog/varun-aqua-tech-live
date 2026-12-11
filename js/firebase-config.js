@@ -25,8 +25,10 @@ if (typeof firebase !== "undefined") {
     if (!firebase.apps.length) {
       firebase.initializeApp(firebaseConfig);
     }
-    window.db = firebase.firestore();
-    window.auth = firebase.auth();
+    window.db = typeof firebase.firestore === "function" ? firebase.firestore() : null;
+    if (typeof firebase.auth === "function") {
+      window.auth = firebase.auth();
+    }
     console.log("Firebase initialized successfully for VARUN AQUA TECH");
   } catch (err) {
     console.warn("Firebase initialization warning:", err);

@@ -251,6 +251,49 @@ class MachineManager {
     return this.assetPrefix + clean;
   }
 
+  renderResponsivePicture(imgPath, opts = {}) {
+    const resolved = this.resolveImagePath(imgPath);
+    const alt = opts.alt || "VARUN AQUA TECH RO Water Purifier";
+    const clsAttr = opts.className ? ` class="${opts.className}"` : "";
+    const widthAttr = opts.width ? ` width="${opts.width}"` : "";
+    const heightAttr = opts.height ? ` height="${opts.height}"` : "";
+    const loadingAttr = ` loading="${opts.loading || "lazy"}"`;
+    const fetchAttr = opts.fetchpriority ? ` fetchpriority="${opts.fetchpriority}"` : "";
+    const decodingAttr = ` decoding="${opts.decoding || "async"}"`;
+    const fallbackImg = this.resolveImagePath("assets/bele-water-purifier.jpg");
+    const onerrorAttr = ` onerror="this.onerror=null;this.src='${fallbackImg}';"`;
+
+    const isLocalRaster = /^(assets\/|\.\.\/assets\/)/.test(resolved) && !/\.svg(\?|$)/i.test(resolved);
+    if (!isLocalRaster) {
+      return `<img src="${resolved}" alt="${alt}"${clsAttr}${widthAttr}${heightAttr}${loadingAttr}${fetchAttr}${decodingAttr}${onerrorAttr}>`;
+    }
+
+    const baseNoQuery = resolved.split("?")[0];
+    const dotIdx = baseNoQuery.lastIndexOf(".");
+    if (dotIdx === -1) {
+      return `<img src="${resolved}" alt="${alt}"${clsAttr}${widthAttr}${heightAttr}${loadingAttr}${fetchAttr}${decodingAttr}${onerrorAttr}>`;
+    }
+    const stem = baseNoQuery.slice(0, dotIdx);
+    const fileName = stem.slice(stem.lastIndexOf("/") + 1);
+    const singleSizeSet = new Set([
+      "founder-selvam",
+      "logo",
+      "varun-alkaline-hot-black",
+      "varun-commercial-100lph",
+      "varun-ss-25lph-cooler"
+    ]);
+    const isBanner640 = fileName === "hero-desktop" || fileName.startsWith("newyear-2027-");
+    const smallW = singleSizeSet.has(fileName) ? 0 : (isBanner640 ? 640 : 480);
+    const fullW = isBanner640 ? (fileName === "hero-desktop" ? 1024 : 1280) : 960;
+    const sizes = opts.sizes || (smallW ? `(max-width: 640px) ${smallW}px, ${fullW}px` : "");
+
+    const avifSrcset = smallW ? `${stem}-${smallW}.avif ${smallW}w, ${stem}.avif ${fullW}w` : `${stem}.avif`;
+    const webpSrcset = smallW ? `${stem}-${smallW}.webp ${smallW}w, ${stem}.webp ${fullW}w` : `${stem}.webp`;
+    const sizesAttr = sizes ? ` sizes="${sizes}"` : "";
+
+    return `<picture><source type="image/avif" srcset="${avifSrcset}"${sizesAttr}><source type="image/webp" srcset="${webpSrcset}"${sizesAttr}><img src="${resolved}" alt="${alt}"${clsAttr}${widthAttr}${heightAttr}${loadingAttr}${fetchAttr}${decodingAttr}${onerrorAttr}></picture>`;
+  }
+
   async init() {
     this.loadCart();
     await this.loadMachines();
@@ -313,7 +356,16 @@ class MachineManager {
     section.style.display = "block";
     slidesWrap.innerHTML = activeImages.map((src, idx) => `
       <div class="promo-slide${idx === 0 ? " is-active" : ""}">
-        <img src="${src}" alt="VARUN AQUA TECH New Year 2027 Promotional Banner ${idx + 1}" class="promo-slide-img" loading="${idx === 0 ? "eager" : "lazy"}" decoding="async">
+        ${this.renderResponsivePicture(src, {
+          alt: `VARUN AQUA TECH New Year 2027 Promotional Banner ${idx + 1}`,
+          className: "promo-slide-img",
+          width: 1280,
+          height: 222,
+          sizes: "(max-width: 900px) 94vw, 1240px",
+          loading: idx === 0 ? "eager" : "lazy",
+          fetchpriority: idx === 0 ? "high" : "",
+          decoding: "async"
+        })}
       </div>
     `).join("");
 
@@ -571,7 +623,13 @@ class MachineManager {
       return `
         <div class="cart-item">
           <div class="cart-item-thumb">
-            <img src="${imgSrc}" alt="${item.name}" onerror="this.src='${this.resolveImagePath('assets/bele-water-purifier.jpg')}'">
+            ${this.renderResponsivePicture(item.image, {
+            alt: item.name,
+            width: 80,
+            height: 80,
+            sizes: "80px",
+            loading: "lazy"
+          })}
           </div>
           <div class="cart-item-info">
             <h4 class="cart-item-name">${item.name}</h4>
@@ -698,7 +756,14 @@ class MachineManager {
           <button type="button" class="machine-card-share-btn"${tabAttr} aria-label="Share ${m.name}" title="Share" onclick="event.stopPropagation(); machineManager.shareMachine('${m.id}')">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
           </button>
-          <img src="${imgSrc}" alt="${m.name} - VARUN AQUA TECH" loading="lazy" onerror="this.src='${this.resolveImagePath('assets/bele-water-purifier.jpg')}';">
+          ${this.renderResponsivePicture(m.image, {
+            alt: `${m.name} - VARUN AQUA TECH`,
+            width: 240,
+            height: 160,
+            sizes: "(max-width: 600px) 220px, 270px",
+            loading: "lazy",
+            decoding: "async"
+          })}
         </div>
 
         <div class="machine-card-body">
@@ -747,10 +812,22 @@ class MachineManager {
       let isPointerDown = false;
       let startX = 0;
       let startScroll = 0;
+      let cachedGroupWidth = 0;
+
+      const refreshGroupWidth = () => {
+        if (firstGroup && firstGroup.offsetWidth > 0) {
+          cachedGroupWidth = firstGroup.offsetWidth;
+        }
+      };
+
+      if ("ResizeObserver" in window && firstGroup) {
+        new ResizeObserver(() => refreshGroupWidth()).observe(firstGroup);
+      }
 
       const centerScroll = () => {
-        if (firstGroup && firstGroup.offsetWidth > 0) {
-          vp.scrollLeft = firstGroup.offsetWidth;
+        refreshGroupWidth();
+        if (cachedGroupWidth > 0) {
+          vp.scrollLeft = cachedGroupWidth;
         }
       };
       requestAnimationFrame(centerScroll);
@@ -769,7 +846,7 @@ class MachineManager {
 
       // Infinite seamless manual scroll wrap around Group 1..3
       vp.addEventListener("scroll", () => {
-        const w = firstGroup ? firstGroup.offsetWidth : 0;
+        const w = cachedGroupWidth;
         if (!w) return;
         if (vp.scrollLeft <= 12) {
           vp.scrollLeft += w;
@@ -930,7 +1007,13 @@ class MachineManager {
     content.innerHTML = `
       <div class="sheet-image-hero">
         <span class="sheet-offer-badge">${badgeText}</span>
-        <img src="${imgSrc}" alt="${m.name}" onerror="this.src='${this.resolveImagePath('assets/bele-water-purifier.jpg')}';">
+        ${this.renderResponsivePicture(m.image, {
+          alt: m.name,
+          width: 480,
+          height: 320,
+          sizes: "(max-width: 600px) 90vw, 460px",
+          loading: "eager"
+        })}
       </div>
 
       <div class="sheet-info-block">

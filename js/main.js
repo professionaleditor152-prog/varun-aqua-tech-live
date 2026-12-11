@@ -187,10 +187,22 @@
     let isPointerDown = false;
     let startX = 0;
     let startScroll = 0;
+    let cachedGroupWidth = 0;
+
+    const refreshGroupWidth = () => {
+      if (firstGroup && firstGroup.offsetWidth > 0) {
+        cachedGroupWidth = firstGroup.offsetWidth;
+      }
+    };
+
+    if ("ResizeObserver" in window && firstGroup) {
+      new ResizeObserver(() => refreshGroupWidth()).observe(firstGroup);
+    }
 
     requestAnimationFrame(() => {
-      if (firstGroup && firstGroup.offsetWidth > 0) {
-        host.scrollLeft = firstGroup.offsetWidth;
+      refreshGroupWidth();
+      if (cachedGroupWidth > 0) {
+        host.scrollLeft = cachedGroupWidth;
       }
     });
 
@@ -207,7 +219,7 @@
     };
 
     host.addEventListener("scroll", () => {
-      const w = firstGroup ? firstGroup.offsetWidth : 0;
+      const w = cachedGroupWidth;
       if (!w) return;
       if (host.scrollLeft <= 12) {
         host.scrollLeft += w;
@@ -293,17 +305,6 @@
 
     const revealEls = Array.from(document.querySelectorAll(".reveal-on-scroll"));
 
-    const revealVisibleInView = () => {
-      const vh = window.innerHeight || 900;
-      revealEls.forEach((el) => {
-        if (el.classList.contains("is-visible")) return;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= vh + 120 && rect.bottom >= -120) {
-          el.classList.add("is-visible");
-        }
-      });
-    };
-
     const observer = new IntersectionObserver(
       (entries, obs) => {
         entries.forEach((entry) => {
@@ -313,20 +314,10 @@
           }
         });
       },
-      { threshold: 0.01, rootMargin: "120px 0px 120px 0px" }
+      { threshold: 0.01, rootMargin: "140px 0px 140px 0px" }
     );
 
     revealEls.forEach((el) => observer.observe(el));
-    revealVisibleInView();
-
-    let scrollRaf = null;
-    window.addEventListener("scroll", () => {
-      if (scrollRaf) return;
-      scrollRaf = requestAnimationFrame(() => {
-        scrollRaf = null;
-        revealVisibleInView();
-      });
-    }, { passive: true });
   };
   initScrollReveals();
 
