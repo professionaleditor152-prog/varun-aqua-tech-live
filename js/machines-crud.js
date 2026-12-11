@@ -282,9 +282,9 @@ class MachineManager {
       "varun-commercial-100lph",
       "varun-ss-25lph-cooler"
     ]);
-    const isBanner640 = fileName === "hero-desktop" || fileName.startsWith("newyear-2027-");
-    const smallW = singleSizeSet.has(fileName) ? 0 : (isBanner640 ? 640 : 480);
-    const fullW = isBanner640 ? (fileName === "hero-desktop" ? 1024 : 1280) : 960;
+    const isBanner760 = fileName === "hero-desktop" || fileName.startsWith("newyear-2027-");
+    const smallW = singleSizeSet.has(fileName) ? 0 : (isBanner760 ? 760 : 480);
+    const fullW = isBanner760 ? (fileName === "hero-desktop" ? 1024 : 1280) : 960;
     const sizes = opts.sizes || (smallW ? `(max-width: 640px) ${smallW}px, ${fullW}px` : "");
 
     const avifSrcset = smallW ? `${stem}-${smallW}.avif ${smallW}w, ${stem}.avif ${fullW}w` : `${stem}.avif`;
@@ -354,20 +354,30 @@ class MachineManager {
     }
 
     section.style.display = "block";
-    slidesWrap.innerHTML = activeImages.map((src, idx) => `
-      <div class="promo-slide${idx === 0 ? " is-active" : ""}">
-        ${this.renderResponsivePicture(src, {
-          alt: `VARUN AQUA TECH New Year 2027 Promotional Banner ${idx + 1}`,
-          className: "promo-slide-img",
-          width: 1280,
-          height: 222,
-          sizes: "(max-width: 900px) 94vw, 1240px",
-          loading: idx === 0 ? "eager" : "lazy",
-          fetchpriority: idx === 0 ? "high" : "",
-          decoding: "async"
-        })}
-      </div>
-    `).join("");
+    const defaultOrdered = isDesktop
+      ? [defaults[0], defaults[2], defaults[3], defaults[1]].map(p => this.resolveImagePath(p))
+      : [defaults[1], defaults[2], defaults[3], defaults[0]].map(p => this.resolveImagePath(p));
+    const matchesStaticDefault =
+      activeImages.length === defaultOrdered.length &&
+      activeImages.every((src, i) => src === defaultOrdered[i]);
+
+    // Preserve static SSR <picture> markup when defaults are active to avoid duplicate downloads & repaint
+    if (!matchesStaticDefault) {
+      slidesWrap.innerHTML = activeImages.map((src, idx) => `
+        <div class="promo-slide${idx === 0 ? " is-active" : ""}">
+          ${this.renderResponsivePicture(src, {
+            alt: `VARUN AQUA TECH New Year 2027 Promotional Banner ${idx + 1}`,
+            className: "promo-slide-img",
+            width: 1280,
+            height: 222,
+            sizes: "(max-width: 900px) 94vw, 1240px",
+            loading: idx === 0 ? "eager" : "lazy",
+            fetchpriority: idx === 0 ? "high" : "",
+            decoding: "async"
+          })}
+        </div>
+      `).join("");
+    }
 
     const slides = slidesWrap.querySelectorAll(".promo-slide");
     const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -381,70 +391,106 @@ class MachineManager {
     }
   }
 
+  decodeFirestoreValue(val) {
+    if (!val || typeof val !== "object") return val;
+    if ("stringValue" in val) return val.stringValue;
+    if ("booleanValue" in val) return val.booleanValue;
+    if ("integerValue" in val) return Number(val.integerValue);
+    if ("doubleValue" in val) return Number(val.doubleValue);
+    if ("timestampValue" in val) return val.timestampValue;
+    if ("nullValue" in val) return null;
+    if ("arrayValue" in val) return (val.arrayValue.values || []).map(v => this.decodeFirestoreValue(v));
+    if ("mapValue" in val) {
+      const obj = {};
+      for (const [k, v] of Object.entries(val.mapValue.fields || {})) {
+        obj[k] = this.decodeFirestoreValue(v);
+      }
+      return obj;
+    }
+    return undefined;
+  }
+
+  async fetchFirestoreDocs(promoState) {
+    const rawDocs = [];
+    if (window.db) {
+      const snapshot = await window.db.collection("products").get();
+      snapshot.forEach(doc => rawDocs.push({ id: doc.id, data: doc.data() }));
+      return rawDocs;
+    }
+    const restUrl = "https://firestore.googleapis.com/v1/projects/varun-aqua-tech/databases/(default)/documents/products?pageSize=100";
+    const res = await fetch(restUrl, { headers: { Accept: "application/json" } });
+    if (!res.ok) throw new Error(`Firestore REST ${res.status}`);
+    const json = await res.json();
+    for (const doc of (json.documents || [])) {
+      const id = doc.name ? doc.name.split("/").pop() : "";
+      const data = {};
+      for (const [k, v] of Object.entries(doc.fields || {})) {
+        data[k] = this.decodeFirestoreValue(v);
+      }
+      if (id) rawDocs.push({ id, data });
+    }
+    return rawDocs;
+  }
+
   async loadMachines() {
     let loaded = [];
     const promoState = { meta: null, slots: {} };
 
-    // Retrieve ONLY active products managed via Admin Panel in Cloud Firestore ("products" collection)
-    if (window.db) {
-      try {
-        const snapshot = await window.db.collection("products").get();
-        if (!snapshot.empty) {
-          const firestoreProducts = [];
-          snapshot.forEach(doc => {
-            const d = doc.data();
-            if (doc.id === "__promo_banner_2027__") {
-              promoState.meta = d;
-              return;
+    // Retrieve active products & promo config from Cloud Firestore ("products" collection via SDK or lightweight REST API)
+    try {
+      const docs = await this.fetchFirestoreDocs(promoState);
+      if (docs.length > 0) {
+        const firestoreProducts = [];
+        for (const { id, data: d } of docs) {
+          if (id === "__promo_banner_2027__") {
+            promoState.meta = d;
+            continue;
+          }
+          const slotMatch = id.match(/^__promo_banner_2027_slot_([1-4])__$/);
+          if (slotMatch || d.isPromoBanner === true) {
+            const slotNum = slotMatch ? Number(slotMatch[1]) : Number(d.slotIndex);
+            if (slotNum >= 1 && slotNum <= 4) {
+              promoState.slots[slotNum] = d.image != null ? String(d.image) : "";
             }
-            const slotMatch = doc.id.match(/^__promo_banner_2027_slot_([1-4])__$/);
-            if (slotMatch || d.isPromoBanner === true) {
-              const slotNum = slotMatch ? Number(slotMatch[1]) : Number(d.slotIndex);
-              if (slotNum >= 1 && slotNum <= 4) {
-                promoState.slots[slotNum] = d.image != null ? String(d.image) : "";
-              }
-              return;
-            }
-            // Requirement: Public landing & catalogue pages display only active Admin Panel products
-            if (d.active !== false) {
-              const salePrice = Number(d.salePrice != null ? d.salePrice : (d.price != null ? d.price : 11999));
-              const origPrice = Number(d.originalPrice != null ? d.originalPrice : (d.mrp != null ? d.mrp : Math.round(salePrice * 1.35)));
-              const discountText = d.discount || (origPrice > salePrice ? `${Math.round(((origPrice - salePrice) / origPrice) * 100)}% OFF` : "");
+            continue;
+          }
+          if (d.active !== false) {
+            const salePrice = Number(d.salePrice != null ? d.salePrice : (d.price != null ? d.price : 11999));
+            const origPrice = Number(d.originalPrice != null ? d.originalPrice : (d.mrp != null ? d.mrp : Math.round(salePrice * 1.35)));
+            const discountText = d.discount || (origPrice > salePrice ? `${Math.round(((origPrice - salePrice) / origPrice) * 100)}% OFF` : "");
 
-              firestoreProducts.push({
-                id: doc.id,
-                name: d.name || "Custom RO Purifier",
-                saleTitle: d.saleTitle || "",
-                category: d.category || "Domestic",
-                price: salePrice,
-                salePrice: salePrice,
-                mrp: origPrice,
-                originalPrice: origPrice,
-                discount: discountText,
-                badge: d.badge || discountText || "Special Offer",
-                rating: d.rating || 4.9,
-                reviewCount: d.reviewCount || 1,
-                capacity: d.capacity || "15 LPH (12L Tank)",
-                stages: d.stages || "8-Stage RO + UV + Alkaline + Active Copper",
-                idealFor: d.idealFor || "Dharmapuri Groundwater (Up to 2500 TDS)",
-                warranty: d.warranty || "1 Year Comprehensive Onsite Warranty",
-                freeDelivery: d.freeDelivery !== false,
-                freeInstall: d.freeInstall !== false,
-                image: d.image || "assets/bele-water-purifier.jpg",
-                description: d.description || "",
-                ctaLink: d.ctaLink || d.buyLink || "",
-                buyLink: d.ctaLink || d.buyLink || "",
-                active: true,
-                createdAt: d.createdAt || null
-              });
-            }
-          });
-          loaded = firestoreProducts;
-          console.log(`[Firestore] Successfully retrieved ${loaded.length} Admin Panel products.`);
+            firestoreProducts.push({
+              id,
+              name: d.name || "Custom RO Purifier",
+              saleTitle: d.saleTitle || "",
+              category: d.category || "Domestic",
+              price: salePrice,
+              salePrice: salePrice,
+              mrp: origPrice,
+              originalPrice: origPrice,
+              discount: discountText,
+              badge: d.badge || discountText || "Special Offer",
+              rating: d.rating || 4.9,
+              reviewCount: d.reviewCount || 1,
+              capacity: d.capacity || "15 LPH (12L Tank)",
+              stages: d.stages || "8-Stage RO + UV + Alkaline + Active Copper",
+              idealFor: d.idealFor || "Dharmapuri Groundwater (Up to 2500 TDS)",
+              warranty: d.warranty || "1 Year Comprehensive Onsite Warranty",
+              freeDelivery: d.freeDelivery !== false,
+              freeInstall: d.freeInstall !== false,
+              image: d.image || "assets/bele-water-purifier.jpg",
+              description: d.description || "",
+              ctaLink: d.ctaLink || d.buyLink || "",
+              buyLink: d.ctaLink || d.buyLink || "",
+              active: true,
+              createdAt: d.createdAt || null
+            });
+          }
         }
-      } catch (firestoreErr) {
-        console.warn("[Firestore] Could not retrieve products from Firestore:", firestoreErr);
+        loaded = firestoreProducts;
       }
+    } catch (firestoreErr) {
+      console.warn("[Firestore] Could not retrieve products from Firestore:", firestoreErr);
     }
 
     this.applyPromoBanner(promoState);
@@ -760,7 +806,7 @@ class MachineManager {
             alt: `${m.name} - VARUN AQUA TECH`,
             width: 240,
             height: 160,
-            sizes: "(max-width: 600px) 220px, 270px",
+            sizes: "(max-width: 600px) 220px, 240px",
             loading: "lazy",
             decoding: "async"
           })}
@@ -805,32 +851,25 @@ class MachineManager {
   }
 
   bindDualLaneInteractions(container) {
-    const viewports = container.querySelectorAll(".dual-lane-viewport");
+    const viewports = Array.from(container.querySelectorAll(".dual-lane-viewport"));
+    const laneData = [];
+
     viewports.forEach(vp => {
       const firstGroup = vp.querySelector(".dual-lane-group");
+      const entry = { vp, firstGroup, cachedGroupWidth: 0 };
+      laneData.push(entry);
+
+      if ("ResizeObserver" in window && firstGroup) {
+        new ResizeObserver((entries) => {
+          const w = entries[0]?.contentRect?.width;
+          if (w > 0) entry.cachedGroupWidth = w;
+        }).observe(firstGroup);
+      }
+
       let resumeTimer = null;
       let isPointerDown = false;
       let startX = 0;
       let startScroll = 0;
-      let cachedGroupWidth = 0;
-
-      const refreshGroupWidth = () => {
-        if (firstGroup && firstGroup.offsetWidth > 0) {
-          cachedGroupWidth = firstGroup.offsetWidth;
-        }
-      };
-
-      if ("ResizeObserver" in window && firstGroup) {
-        new ResizeObserver(() => refreshGroupWidth()).observe(firstGroup);
-      }
-
-      const centerScroll = () => {
-        refreshGroupWidth();
-        if (cachedGroupWidth > 0) {
-          vp.scrollLeft = cachedGroupWidth;
-        }
-      };
-      requestAnimationFrame(centerScroll);
 
       const pause = () => {
         clearTimeout(resumeTimer);
@@ -846,7 +885,7 @@ class MachineManager {
 
       // Infinite seamless manual scroll wrap around Group 1..3
       vp.addEventListener("scroll", () => {
-        const w = cachedGroupWidth;
+        const w = entry.cachedGroupWidth;
         if (!w) return;
         if (vp.scrollLeft <= 12) {
           vp.scrollLeft += w;
@@ -891,6 +930,23 @@ class MachineManager {
       window.addEventListener("pointermove", onMove, { passive: true });
       window.addEventListener("pointerup", onEnd, { passive: true });
       window.addEventListener("pointercancel", onEnd, { passive: true });
+    });
+
+    // Separate layout reads from scrollLeft writes across all lanes to eliminate forced reflows
+    requestAnimationFrame(() => {
+      for (const entry of laneData) {
+        if (entry.firstGroup) {
+          const w = entry.firstGroup.offsetWidth;
+          if (w > 0) entry.cachedGroupWidth = w;
+        }
+      }
+      requestAnimationFrame(() => {
+        for (const entry of laneData) {
+          if (entry.cachedGroupWidth > 0) {
+            entry.vp.scrollLeft = entry.cachedGroupWidth;
+          }
+        }
+      });
     });
   }
 

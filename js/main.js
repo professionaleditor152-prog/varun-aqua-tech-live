@@ -189,20 +189,20 @@
     let startScroll = 0;
     let cachedGroupWidth = 0;
 
-    const refreshGroupWidth = () => {
-      if (firstGroup && firstGroup.offsetWidth > 0) {
-        cachedGroupWidth = firstGroup.offsetWidth;
-      }
-    };
-
     if ("ResizeObserver" in window && firstGroup) {
-      new ResizeObserver(() => refreshGroupWidth()).observe(firstGroup);
+      new ResizeObserver((entries) => {
+        const w = entries[0]?.contentRect?.width;
+        if (w > 0) cachedGroupWidth = w;
+      }).observe(firstGroup);
     }
 
     requestAnimationFrame(() => {
-      refreshGroupWidth();
-      if (cachedGroupWidth > 0) {
-        host.scrollLeft = cachedGroupWidth;
+      const w = firstGroup ? firstGroup.offsetWidth : 0;
+      if (w > 0) {
+        cachedGroupWidth = w;
+        requestAnimationFrame(() => {
+          host.scrollLeft = w;
+        });
       }
     });
 
