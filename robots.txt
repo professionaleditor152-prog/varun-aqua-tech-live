@@ -1,4 +1,5 @@
 ﻿User-agent: *
 Allow: /
+Disallow: /admin/
 
-Sitemap: https://varunaquatech.com/sitemap.xml
+Sitemap: https://www.varunaquatech.in/sitemap.xml
