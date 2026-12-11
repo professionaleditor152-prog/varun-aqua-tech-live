@@ -126,15 +126,6 @@ img, svg {
   contain: layout style paint;
 }
 
-#services,
-#quick-problem-assist,
-#about-split,
-#contact-lead-section,
-.site-footer {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 420px;
-}
-
 a {
   color: inherit;
   text-decoration: none;

@@ -881,19 +881,10 @@ class MachineManager {
       const entry = { vp, firstGroup, cachedGroupWidth: 0 };
       laneData.push(entry);
 
-      let centeredOnce = false;
       if ("ResizeObserver" in window && firstGroup) {
         new ResizeObserver((entries) => {
           const w = entries[0]?.contentRect?.width;
-          if (w > 0) {
-            entry.cachedGroupWidth = w;
-            if (!centeredOnce) {
-              centeredOnce = true;
-              requestAnimationFrame(() => {
-                vp.scrollLeft = w;
-              });
-            }
-          }
+          if (w > 0) entry.cachedGroupWidth = w;
         }).observe(firstGroup);
       }
 
