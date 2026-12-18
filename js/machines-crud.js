@@ -1037,6 +1037,7 @@ class MachineManager {
     `;
 
     this.bindDualLaneInteractions(container);
+    this.updateProductJsonLd();
 
     if (typeof window.initInteractiveTiltCards === "function") {
       window.initInteractiveTiltCards();
@@ -1044,6 +1045,79 @@ class MachineManager {
     if (typeof window.refreshCarousels === "function") {
       window.refreshCarousels();
     }
+  }
+
+  updateProductJsonLd() {
+    if (typeof document === "undefined") return;
+    const baseUrl = "https://www.varunaquatech.in";
+    const activeMachines = Array.isArray(this.machines) ? this.machines : [];
+    const scriptId = "dynamic-products-jsonld";
+    let scriptEl = document.getElementById(scriptId);
+
+    if (activeMachines.length === 0) {
+      if (scriptEl) scriptEl.remove();
+      return;
+    }
+
+    const resolveUrl = (urlStr) => {
+      if (!urlStr || typeof urlStr !== "string") return "";
+      const clean = urlStr.trim();
+      if (/^https?:\/\//i.test(clean)) return clean;
+      if (clean.startsWith("data:")) return "";
+      const normalized = clean.replace(/^(\.\.\/)+/, "").replace(/^\.\//, "").replace(/^\/+/, "");
+      return `${baseUrl}/${normalized}`;
+    };
+
+    const itemList = activeMachines.slice(0, 20).map((machine, idx) => {
+      const product = {
+        "@type": "Product",
+        name: machine.name || "RO Water Purifier",
+        description: machine.shortDesc || machine.description || "Custom RO Water Purifier by VARUN AQUA TECH, Dharmapuri.",
+        category: machine.category || "RO Water Purifier",
+        brand: {
+          "@type": "Brand",
+          name: "VARUN AQUA TECH"
+        }
+      };
+
+      const imgUrl = resolveUrl(machine.image);
+      if (imgUrl) product.image = imgUrl;
+
+      const numericPrice = Number(String(machine.price ?? "").replace(/[^0-9.]/g, ""));
+      if (Number.isFinite(numericPrice) && numericPrice > 0) {
+        product.offers = {
+          "@type": "Offer",
+          priceCurrency: "INR",
+          price: String(numericPrice),
+          availability: "https://schema.org/InStock",
+          url: window.location.href.split("#")[0],
+          seller: { "@id": `${baseUrl}/#business` }
+        };
+      }
+
+      return {
+        "@type": "ListItem",
+        position: idx + 1,
+        item: product
+      };
+    });
+
+    const schema = {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "@id": `${baseUrl}/#product-catalog`,
+      name: "VARUN AQUA TECH RO Machines & Water Purifiers",
+      numberOfItems: itemList.length,
+      itemListElement: itemList
+    };
+
+    if (!scriptEl) {
+      scriptEl = document.createElement("script");
+      scriptEl.id = scriptId;
+      scriptEl.type = "application/ld+json";
+      document.head.appendChild(scriptEl);
+    }
+    scriptEl.textContent = JSON.stringify(schema);
   }
 
   openDetailSheet(machineId) {
